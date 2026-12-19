@@ -1,0 +1,1861 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>The Spire That Fell</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pirata+One&family=Alegreya:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one-screen woodcut-and-ink adventure page — HUD on top, scrolling story page, thumb-reach action bar at the bottom. Deliberately single dark gothic look. */
+:root{
+  --bg:#13110d; --panel:#1d1a14; --panel2:#29241b; --line:#40382a;
+  --fg:#efe4c8; --dim:#a8987a; --cyan:#7fc3b0; --pink:#e0573f; --amber:#f0b83c; --green:#9cc25e; --violet:#b39ae6;
+  --f-display:"Pirata One","Palatino Linotype",Georgia,serif;
+  --f-body:"Alegreya",Georgia,"Times New Roman",serif;
+  --f-mono:"IBM Plex Mono",Menlo,Consolas,monospace;
+  color-scheme:dark;
+}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0}
+body{background:radial-gradient(ellipse at 50% -20%,#2c2412 0%,var(--bg) 60%) fixed,var(--bg);color:var(--fg);font-family:var(--f-body);font-size:19px;line-height:1.6;overflow:hidden}
+body.big{font-size:22px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--panel)}
+#app{height:100%;display:flex;flex-direction:column;max-width:900px;margin:0 auto;position:relative}
+
+#hud{max-height:34vh;overflow-y:auto;background:var(--panel);border-bottom:1px solid var(--line);padding-block:8px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;font-family:var(--f-mono);font-size:13px}
+#hud .who{grid-column:1/-1;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#hud .who b{font-family:var(--f-display);color:var(--cyan);font-size:15px;letter-spacing:.06em;text-transform:uppercase}
+.bar{height:8px;background:var(--panel2);border-radius:2px;overflow:hidden;margin-top:2px}
+.bar i{display:block;height:100%;background:var(--green);transition:width .3s}
+.bar.fp i{background:var(--violet)} .bar.xp i{background:var(--amber)} .bar.foe i{background:var(--pink)}
+.lbl{display:flex;justify-content:space-between;color:var(--dim)}
+.pips span{display:inline-block;width:10px;height:10px;margin-right:3px;border:1px solid var(--amber);transform:rotate(45deg)}
+.pips span.on{background:var(--amber)}
+#main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-block:18px 28px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+#nav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:var(--panel);border-top:1px solid var(--line);padding-block:8px calc(8px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+#nav button{font-family:var(--f-display);text-transform:uppercase;letter-spacing:.08em;font-size:14px;padding:10px 4px;background:var(--panel2);color:var(--fg);border:1px solid var(--line);border-radius:3px}
+#nav button.alert{border-color:var(--amber);color:var(--amber);animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 12px var(--amber)}}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0 0 .5em;letter-spacing:.04em}
+h2.loc{color:var(--cyan);font-size:1.05em;text-transform:uppercase;letter-spacing:.14em;border-bottom:1px solid var(--line);padding-bottom:6px}
+.story{max-width:65ch;animation:fade .35s ease-out}
+.story p{margin:0 0 1em}
+.story em{color:var(--violet);font-style:italic}
+.story b{color:var(--amber);font-weight:600}
+.echo{color:#c7b3e6;font-style:italic}
+.count{color:var(--pink);font-style:italic}
+.say{color:#f2e6ff}
+@keyframes fade{from{opacity:.2;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.notes{font-family:var(--f-mono);font-size:13px;background:var(--panel);border-left:3px solid var(--amber);padding:8px 12px;margin-bottom:16px;max-width:65ch}
+.notes div{margin:2px 0}
+.good{color:var(--green)} .bad{color:var(--pink)} .gold{color:var(--amber)} .cy{color:var(--cyan)} .dim{color:var(--dim)} .vi{color:var(--violet)}
+.choices{display:flex;flex-direction:column;gap:8px;margin-top:18px;max-width:65ch}
+.choices button,.btn{font-family:var(--f-body);font-size:1em;text-align:left;padding:12px 14px;background:var(--panel);color:var(--fg);border:1px solid var(--line);border-left:3px solid var(--cyan);border-radius:3px;cursor:pointer;line-height:1.35}
+.choices button:active,.btn:active{background:var(--panel2)}
+.choices button:focus-visible,.btn:focus-visible,#nav button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.choices button .tag{font-family:var(--f-mono);font-size:.78em;color:var(--amber);margin-left:6px;white-space:nowrap}
+.choices button.locked{opacity:.45;border-left-color:var(--dim)}
+.choices button.fightc{border-left-color:var(--pink)}
+.choices button.travel{border-left-color:var(--violet)}
+.btn.small{padding:7px 10px;font-size:.85em}
+.btn.pri{border-left-color:var(--amber)}
+.btn.danger{border-left-color:var(--pink)}
+.btn:disabled{opacity:.4}
+.die{display:inline-grid;place-items:center;min-width:22px;height:20px;padding:0 3px;border:1px solid var(--line);border-radius:3px;font-family:var(--f-mono);font-size:12px;color:var(--fg)}
+.die.h{border-color:var(--green);color:var(--green)} .die.o{border-color:var(--pink);color:var(--pink)}
+.dice{display:inline-flex;gap:3px;vertical-align:middle;flex-wrap:wrap}
+.dice span{display:inline-grid;place-items:center;width:20px;height:20px;border:1px solid var(--line);border-radius:3px;font-family:var(--f-mono);font-size:12px;color:var(--dim)}
+.dice span.h{border-color:var(--green);color:var(--green)} .dice span.o{border-color:var(--pink);color:var(--pink)} .dice span.x{border-color:var(--amber);color:var(--amber)}
+/* combat */
+.foes{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-bottom:12px}
+.foe{background:var(--panel);border:1px solid var(--line);padding:8px 10px;border-radius:3px;cursor:pointer;font-family:var(--f-mono);font-size:13px}
+.foe.sel{border-color:var(--pink);box-shadow:0 0 0 1px var(--pink) inset}
+.foe.dead{opacity:.3;cursor:default}
+.foe .nm{font-family:var(--f-display);font-size:15px;color:var(--fg)}
+.clog{font-family:var(--f-mono);font-size:13px;background:#09070f;border:1px solid var(--line);padding:8px 10px;max-height:240px;overflow-y:auto;margin-bottom:12px}
+.clog div{padding:2px 0;border-bottom:1px dashed #1d1830}
+.acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.sub{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+.edge{display:flex;align-items:center;gap:8px;font-family:var(--f-mono);font-size:13px;margin:8px 0;color:var(--amber)}
+.edge input{width:22px;height:22px}
+/* modal */
+#modal{position:fixed;inset:0;background:rgba(5,4,10,.82);z-index:20;display:flex;align-items:flex-start;justify-content:center;padding-block:calc(20px + env(safe-area-inset-top,0px)) 20px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));overflow-y:auto}
+#modal .box{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--cyan);width:100%;max-width:680px;padding:16px;border-radius:3px}
+.mhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.mhead h3{margin:0;color:var(--cyan);text-transform:uppercase;letter-spacing:.12em}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.row .info{flex:1;min-width:0}
+.row .info small{display:block;color:var(--dim);font-size:.82em}
+.row .ctl{display:flex;gap:6px;flex-wrap:wrap}
+.tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.tabs .btn{padding:6px 12px}
+.tabs .btn.on{border-left-color:var(--amber);color:var(--amber)}
+.stat{display:grid;grid-template-columns:70px 1fr auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-family:var(--f-mono)}
+textarea,input[type=text]{width:100%;background:#09070f;color:var(--fg);border:1px solid var(--line);font-family:var(--f-mono);font-size:16px;padding:10px;border-radius:3px;box-sizing:border-box}
+/* puzzles */
+.pz{max-width:520px}
+.grid{display:grid;gap:6px;margin:12px 0;max-width:340px}
+.cell{aspect-ratio:1;max-width:100%;border:1px solid var(--line);background:#120f1b;border-radius:3px;cursor:pointer}
+.cell.on{background:var(--amber);box-shadow:0 0 10px var(--amber)}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:260px;margin:10px 0}
+.keypad button{padding:14px;font-family:var(--f-mono);font-size:20px;background:var(--panel2);color:var(--fg);border:1px solid var(--line);border-radius:3px}
+.disp{font-family:var(--f-mono);font-size:26px;letter-spacing:.3em;background:#09070f;border:1px solid var(--line);padding:8px 12px;max-width:236px;color:var(--green);min-height:1.4em}
+.sym{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.sym button{width:48px;height:48px;font-size:22px;background:var(--panel2);color:var(--fg);border:1px solid var(--line);border-radius:3px}
+.guess{font-family:var(--f-mono);display:flex;gap:10px;align-items:center;padding:3px 0;font-size:18px}
+.pads{display:grid;grid-template-columns:repeat(2,110px);gap:10px;margin:14px 0}
+.pad{height:90px;border-radius:4px;border:2px solid var(--line);opacity:.35;cursor:pointer}
+.pad.lit{opacity:1;box-shadow:0 0 18px currentColor}
+.title{text-align:center;padding-top:6vh}
+.title h1{font-size:clamp(40px,10vw,76px);line-height:.95;color:var(--fg);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.2em}
+.title h1 span{display:block;color:var(--pink);text-shadow:0 0 22px rgba(212,70,59,.45)}
+.title .tag{font-family:var(--f-mono);color:var(--cyan);letter-spacing:.3em;font-size:12px;text-transform:uppercase}
+.title .menu{display:flex;flex-direction:column;gap:8px;max-width:340px;margin:28px auto 0}
+.arch{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:14px 0}
+.arch .btn{display:block}
+.arch .btn.on{border-color:var(--amber);border-left-color:var(--amber);background:var(--panel2)}
+.arch small{display:block;color:var(--dim);margin-top:4px;font-size:.82em}
+.victory{border:1px solid var(--line);border-top:3px solid var(--green);background:var(--panel);padding:12px 14px;margin:10px 0;font-family:var(--f-mono);font-size:14px}
+.defeat{border-top-color:var(--pink)}
+@media (max-width:480px){#hud{max-height:34vh;overflow-y:auto;grid-template-columns:1fr 1fr;font-size:12px} body{font-size:16px} .pads{grid-template-columns:repeat(2,1fr)}}
+</style>
+<div id="app">
+  <header id="hud"></header>
+  <main id="main"></main>
+  <nav id="nav">
+    <button id="bGear" onclick="openInv()">Pack</button>
+    <button id="bStats" onclick="openStats()">Sheet</button>
+    <button id="bJour" onclick="openJournal()">Journal</button>
+    <button id="bMenu" onclick="openMenu()">Menu</button>
+  </nav>
+</div>
+<div id="modal" hidden><div class="box" id="mbox"></div></div>
+<style>
+.party{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px;grid-column:1/-1}
+.pc{background:var(--panel2);border:1px solid var(--line);border-radius:3px;padding:4px 7px;font-family:var(--f-mono);font-size:12px;cursor:pointer}
+.pc b{font-family:var(--f-body);font-size:14px;color:var(--fg)}
+.pc.act{border-color:var(--amber);box-shadow:0 0 0 1px var(--amber) inset}
+.pc.dead{opacity:.35;text-decoration:line-through}
+.pc.dying{border-color:var(--pink)}
+.who-pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.dchip{display:inline-block;font-family:var(--f-mono);font-size:11px;border:1px solid var(--amber);color:var(--amber);border-radius:10px;padding:0 6px;margin-left:4px}
+.title h1{font-family:var(--f-display)}
+h2.loc{font-family:var(--f-display);letter-spacing:.06em}
+</style>
+<script>
+'use strict';
+/* =========================================================
+   THE SPIRE THAT FELL — a funnel-style old-school adventure engine
+   ========================================================= */
+const S = {}, ITEMS = {}, MON = {}, SHOPS = {}, SPELLS = {};
+let G = null, C = null, PZ = null, pending = [], curChoices = [], combatSnap = null, PICK = null;
+const $ = s => document.querySelector(s);
+const rnd = n => Math.floor(Math.random() * n);
+const die = s => 1 + rnd(s);
+const pick = a => a[rnd(a.length)];
+const chance = p => Math.random() < p;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const val = (x, ...a) => typeof x === 'function' ? x(...a) : x;
+const sgn = n => (n >= 0 ? '+' : '') + n;
+const CHAIN = [3, 4, 5, 6, 7, 8, 10, 12, 14, 16, 20, 24, 30];
+function chainStep(d, n) { const i = CHAIN.indexOf(d); return CHAIN[clamp((i < 0 ? CHAIN.indexOf(20) : i) + n, 0, CHAIN.length - 1)]; }
+function dice(n, s, p = 0) { let t = 0; const r = []; for (let i = 0; i < n; i++) { const v = die(s); r.push(v); t += v; } return { t: t + p, r, p, s }; }
+function dstr(x) { return `[${x.r.join(',')}]${x.p ? sgn(x.p) : ''}`; }
+function dchip(s) { return `<span class="dchip">d${s}</span>`; }
+const XP_T = [0, 10, 50, 110, 190];
+const MAX_LVL = 4;
+const ABN = { STR: 'Strength', AGI: 'Agility', STA: 'Stamina', PER: 'Personality', INT: 'Intelligence', LCK: 'Luck' };
+function m(v) { return v <= 3 ? -3 : v <= 5 ? -2 : v <= 8 ? -1 : v <= 12 ? 0 : v <= 15 ? 1 : v <= 17 ? 2 : 3; }
+
+/* ---------- classes ---------- */
+const CLS = {
+  peasant: { name: 'Peasant', hd: 4, atk: [0], crit: 4, saves: [0, 0, 0] },
+  warrior: { name: 'Warrior', hd: 12, deed: [3, 4, 5, 6], crit: 12, saves: [1, 1, 0], threat: 19, desc: 'Deed die adds to every attack and damage; roll 3+ and hit to pull off a Mighty Deed. Wide critical range, brutal criticals.' },
+  wizard: { name: 'Wizard', hd: 4, atk: [0, 0, 1, 1, 2], crit: 6, saves: [0, 1, 1], caster: 'arcane', desc: 'Casts arcane spells with a spell check (d20 + INT + level). Spells can fail, misfire and corrupt. Spellburn trades body for power.' },
+  cleric: { name: 'Cleric', hd: 8, atk: [0, 0, 1, 2, 2], crit: 8, saves: [1, 0, 1], caster: 'divine', desc: 'Heals with Lay on Hands, turns the unholy, casts divine spells. Each failure strains the god\'s patience (disapproval).' },
+  thief: { name: 'Thief', hd: 6, atk: [0, 0, 1, 2, 2], crit: 10, saves: [1, 1, 0], desc: 'Hides and backstabs for automatic criticals. Superb at locks, traps and sneaking. Recovers Luck each rest and burns it efficiently.' },
+  dwarf: { name: 'Dwarf', hd: 10, deed: [3, 4, 5, 6], crit: 10, saves: [1, 1, 1], desc: 'Stout fighter with a deed die and a shield bash. Smells gold and spots stonework traps.' },
+  elf: { name: 'Elf', hd: 6, atk: [0, 1, 1, 2, 2], crit: 6, saves: [1, 1, 1], caster: 'arcane', desc: 'A fighter-mage: casts arcane spells and fights well. Keen senses. Iron makes them itch.' },
+  halfling: { name: 'Halfling', hd: 6, atk: [0, 1, 2, 2, 3], crit: 8, saves: [1, 1, 1], desc: 'Fights with two weapons. Their Luck is legendary: it counts double and can be spent to save friends.' },
+};
+
+/* ---------- characters ---------- */
+let _id = 1;
+function newChar() {
+  const ab = {}; ['STR', 'AGI', 'STA', 'PER', 'INT', 'LCK'].forEach(k => ab[k] = dice(3, 6).t);
+  const occ = pick(OCCS); const sign = pick(SIGNS);
+  const name = pick(occ.race === 'dwarf' ? NAMES_D : occ.race === 'elf' ? NAMES_E : occ.race === 'halfling' ? NAMES_H : NAMES);
+  const c = { id: _id++ + '' + rnd(9999), name, occ: occ.n, race: occ.race || 'human', train: occ.sk || [], cls: 'peasant', lvl: 0, xp: 0, abil: ab, base: { ...ab },
+    sign: sign.n, signTxt: sign.t, signKey: sign.k, signMod: m(ab.LCK), hp: 1, maxhp: 1, weapon: occ.w, armor: null, shield: false,
+    spells: [], lost: {}, disapproval: 1, alive: true, dying: 0, align: pick(['Lawful', 'Neutral', 'Chaotic']), corruption: [], pendingClass: false, scars: 0 };
+  c.maxhp = Math.max(1, die(4) + m(ab.STA) + (sign.k === 'hp' ? c.signMod : 0)); c.hp = c.maxhp;
+  if (occ.item) c.trade = occ.item;
+  return c;
+}
+function living() { return G.party.filter(c => c.alive); }
+function ready() { return G.party.filter(c => c.alive && c.dying === 0 && !c.swallowed); }
+function smod(c, k) { return c.signKey === k ? c.signMod : 0; }
+function mod(c, a) { return m(c.abil[a]); }
+function luckMod(c) { return m(c.abil.LCK); }
+function W(c) { return ITEMS[c.weapon] || ITEMS.fists; }
+function AC(c) {
+  let ac = 10 + mod(c, 'AGI') + smod(c, 'ac'); const a = ITEMS[c.armor]; if (a) ac += a.ac; if (c.shield) ac += 1;
+  if (C) { if (C.buff.shieldP) ac += 2; if (c.mshield) ac += 4; }
+  return ac;
+}
+function atkBonus(c) {
+  const K = CLS[c.cls]; let b = K.deed ? 0 : (K.atk[c.lvl] || 0);
+  const w = W(c); b += w.missile ? mod(c, 'AGI') + smod(c, 'missile') : mod(c, 'STR') + smod(c, 'melee');
+  b += smod(c, 'atk') + (w.enh || 0);
+  if (C && C.buff.bless) b += 1;
+  if (c.enlarged) b += 1;
+  return b;
+}
+function dmgBonus(c) { const w = W(c); let d = w.missile ? 0 : mod(c, 'STR'); d += smod(c, 'dmg') + (w.enh || 0); if (c.enlarged) d += 2; return d; }
+function saveB(c, t) { const i = { F: 0, R: 1, W: 2 }[t]; const K = CLS[c.cls]; return mod(c, { F: 'STA', R: 'AGI', W: 'PER' }[t]) + (K.saves[i] ? K.saves[i] + Math.floor(c.lvl / 2) : Math.floor(c.lvl / 3)) + smod(c, 'save') + smod(c, { F: 'fort', R: 'ref', W: 'will' }[t]); }
+function critDie(c) { return CLS[c.cls].crit + (c.cls === 'warrior' ? (c.lvl - 1) * 2 : 0); }
+function fumbleDie(c) { const a = ITEMS[c.armor]; return a ? a.fum : 4; }
+function thiefSkill(c) { return c.cls === 'thief' ? [0, 3, 5, 7, 9][c.lvl] : c.cls === 'halfling' ? [0, 3, 4, 5, 6][c.lvl] : 0; }
+function casterMod(c) { return CLS[c.cls].caster === 'divine' ? mod(c, 'PER') : mod(c, 'INT'); }
+function skillBonus(c, sk) {
+  const map = { search: 'INT', sneak: 'AGI', climb: 'AGI', force: 'STR', lore: 'INT', talk: 'PER', locks: 'AGI', traps: 'INT', endure: 'STA' };
+  let b = mod(c, map[sk] || 'INT');
+  if (['sneak', 'locks', 'traps', 'climb'].includes(sk)) b += thiefSkill(c) + smod(c, 'skill');
+  if (sk === 'traps' || sk === 'search') { b += smod(c, 'trap'); if (c.race === 'dwarf' || c.race === 'elf') b += 2; }
+  if (sk === 'lore' && CLS[c.cls].caster) b += c.lvl + 1;
+  if (sk === 'talk' && c.cls === 'cleric') b += 1;
+  if (sk === 'force' && CLS[c.cls].deed) b += 1;
+  return b;
+}
+function skillDie(c, sk) { if (c.lvl > 0) return 20; return c.train.includes(sk) ? 20 : 10; }
+
+/* ---------- state ---------- */
+function newGame(party) {
+  G = { v: 1, party, inv: {}, gold: 0, flags: {}, journal: {}, jorder: [], scene: 'f_intro', back: 'f_intro', day: 1, shards: 0, kills: 0, deaths: [], travelDest: 'mm_square' };
+}
+function has(id, q = 1) { return (G.inv[id] || 0) >= q; }
+function give(id, q = 1, silent) { if (!ITEMS[id]) { console.warn('no item', id); return; } G.inv[id] = (G.inv[id] || 0) + q; if (!silent) note(`<span class="good">[+] ${esc(ITEMS[id].name)}${q > 1 ? ' ×' + q : ''}</span>`); }
+function take(id, q = 1) { if (!G.inv[id]) return false; G.inv[id] -= q; if (G.inv[id] <= 0) delete G.inv[id]; return true; }
+function gold(n) { G.gold += n; if (n > 0) note(`<span class="gold">[+] ${n} gp</span>`); else if (n < 0) note(`<span class="dim">[−] ${-n} gp</span>`); }
+function flag(f, v = 1) { G.flags[f] = v; }
+function F(f) { return G.flags[f]; }
+function note(h) { pending.push(h); }
+function quest(id, title, text) { if (!G.journal[id]) { G.jorder.unshift(id); note(`<span class="cy">[Journal] ${esc(title)}</span>`); } G.journal[id] = { title, text, done: false }; }
+function questDone(id, text) { if (G.journal[id] && !G.journal[id].done) { G.journal[id].done = true; if (text) G.journal[id].text = text; note(`<span class="good">[Journal] Done: ${esc(G.journal[id].title)}</span>`); } }
+function healC(c, n) { if (!c.alive) return 0; const b = c.hp; c.hp = Math.min(c.maxhp, c.hp + n); if (c.hp > 0) c.dying = 0; return c.hp - b; }
+function killC(c, how) {
+  if (!c.alive) return;
+  if (c.lvl === 0 || c.dying < 0) { c.alive = false; c.hp = 0; G.deaths.push(`${c.name} the ${c.occ} — ${how || 'slain'}`); return `<span class="bad">☠ ${esc(c.name)} the ${esc(c.occ)} dies${how ? ' — ' + how : ''}.</span>`; }
+  c.hp = 0; c.dying = c.lvl; return `<span class="bad">${esc(c.name)} falls, bleeding out (${c.lvl} round${c.lvl > 1 ? 's' : ''} to save them).</span>`;
+}
+function hurtC(c, n, why) {
+  if (!c.alive) return; c.hp -= n; note(`<span class="bad">[−] ${esc(c.name)} takes ${n}${why ? ' — ' + why : ''}</span>`);
+  if (c.hp <= 0) { if (c.lvl === 0) note(killC(c, why)); else { c.hp = 0; recoverBody(c); } }
+}
+function recoverBody(c) {
+  const r = die(20);
+  if (r <= c.abil.LCK) { c.hp = 1; c.dying = 0; c.abil.STA = Math.max(3, c.abil.STA - 1); c.scars++; note(`<span class="gold">${esc(c.name)} is rolled over by a friend and gasps back to life (Luck ${r} ≤ ${c.abil.LCK}). A lasting wound: −1 Stamina.</span>`); }
+  else { c.dying = -1; note(killC(c, 'could not be saved')); }
+}
+function hurtAll(n, why, save) { living().forEach(c => { if (save) { const r = die(20) + saveB(c, save.t); if (r >= save.dc) { note(`<span class="dim">${esc(c.name)} avoids it (${save.t} save ${r}).</span>`); return; } } hurtC(c, typeof n === 'function' ? n() : n, why); }); }
+function gainXP(n, who) {
+  if (!n) return; const list = who ? [who] : living();
+  list.forEach(c => { c.xp += n; while (c.lvl < MAX_LVL && c.xp >= XP_T[c.lvl + 1]) { if (c.lvl === 0) { if (!c.pendingClass) { c.pendingClass = true; note(`<span class="gold">★ ${esc(c.name)} has survived long enough to become an adventurer! Open the Party sheet to choose a class.</span>`); } break; } levelUp(c); } });
+  note(`<span class="vi">[+] ${n} XP${who ? ' to ' + esc(who.name) : ' each'}</span>`);
+}
+function levelUp(c) {
+  c.lvl++; const K = CLS[c.cls]; const hpg = Math.max(1, die(K.hd) + mod(c, 'STA'));
+  c.maxhp += hpg; c.hp += hpg;
+  note(`<span class="gold">▲ ${esc(c.name)} reaches level ${c.lvl} ${K.name}! +${hpg} HP.</span>`);
+  if (K.caster) learnSpells(c);
+}
+function setClass(c, cls) {
+  c.cls = cls; c.pendingClass = false; c.lvl = 0; levelUp(c);
+  if (cls === 'thief' || cls === 'halfling') c.maxLck = c.abil.LCK;
+  if (cls === 'dwarf' && !c.shield) c.shield = true;
+  if (c.xp >= XP_T[2]) while (c.lvl < MAX_LVL && c.xp >= XP_T[c.lvl + 1]) levelUp(c);
+}
+function learnSpells(c) {
+  const kind = CLS[c.cls].caster; const want = c.lvl + 3 + (c.grimoire ? 1 : 0); const maxL = c.lvl >= 3 ? 2 : 1;
+  const pool = Object.keys(SPELLS).filter(id => SPELLS[id].kind === kind && SPELLS[id].lvl <= maxL && !c.spells.includes(id));
+  while (c.spells.length < want && pool.length) { const id = pool.splice(rnd(pool.length), 1)[0]; c.spells.push(id); note(`<span class="vi">✦ ${esc(c.name)} learns ${SPELLS[id].name}.</span>`); }
+}
+function restParty() {
+  G.day++;
+  living().forEach(c => { c.hp = c.maxhp; c.lost = {}; c.disapproval = 1; c.dying = 0; ['STR', 'AGI', 'STA'].forEach(k => { if (c.abil[k] < c.base[k]) c.abil[k]++; }); if (c.maxLck && c.abil.LCK < c.maxLck) c.abil.LCK = Math.min(c.maxLck, c.abil.LCK + c.lvl); });
+  note('<span class="good">The party rests. Wounds close, spells return, the gods calm down. Spellburned attributes recover a little.</span>');
+}
+
+/* ---------- checks with a chosen hero & Luck burning ---------- */
+function checkLabel(c) {
+  if (c.skill) return { search: 'Search', sneak: 'Sneak', climb: 'Climb', force: 'Force', lore: 'Lore', talk: 'Talk', locks: 'Pick lock', traps: 'Traps', endure: 'Endure' }[c.skill];
+  if (c.save) return { F: 'Fortitude', R: 'Reflex', W: 'Will' }[c.save] + ' save';
+  if (c.luck) return 'Luck';
+  if (c.abil) return ABN[c.abil];
+  return 'Check';
+}
+function bonusFor(ch, c) { const k = ch.check; if (k.skill) return skillBonus(c, k.skill); if (k.save) return saveB(c, k.save); if (k.abil) return mod(c, k.abil); return 0; }
+function dieFor(ch, c) { const k = ch.check; if (k.skill) return skillDie(c, k.skill); return 20; }
+function startCheck(ch) {
+  PICK = { ch };
+  const list = ready();
+  if (list.length === 1 || ch.check.auto) return doCheck(ch, ch.check.auto === 'best' ? best(ch) : list[0]);
+  const k = ch.check; let h = `<h2 class="loc">Who will try?</h2><div class="story"><p>${val(k.ask, G) || `${checkLabel(k)} — difficulty ${k.luck ? 'roll under Luck' : val(k.dc, G)}.`}</p></div><div class="who-pick">`;
+  list.forEach(c => { const lk = k.luck; h += `<button class="btn" onclick="doCheck(PICK.ch, G.party.find(x=>x.id==='${c.id}'))"><b>${esc(c.name)}</b> <span class="dim">${esc(c.occ)}${c.lvl ? ', ' + CLS[c.cls].name + ' ' + c.lvl : ''}</span><br><span class="gold">${lk ? 'Luck ' + c.abil.LCK : dchip(dieFor(ch, c)) + ' ' + sgn(bonusFor(ch, c))}</span> · HP ${c.hp}/${c.maxhp}</button>`; });
+  h += '</div><div class="choices"><button class="btn small" onclick="render()">Never mind</button></div>';
+  $('#main').innerHTML = flushNotes() + h; hud();
+}
+function best(ch) { return ready().sort((a, b) => (bonusFor(ch, b) + dieFor(ch, b) / 2) - (bonusFor(ch, a) + dieFor(ch, a) / 2))[0]; }
+function doCheck(ch, c) {
+  const k = ch.check; G.actor = c.id;
+  if (k.luck) { const r = die(20); const ok = r <= c.abil.LCK; note(`${esc(c.name)} tests Luck: d20 <span class="die ${ok ? 'h' : 'o'}">${r}</span> vs ${c.abil.LCK}: ${ok ? '<span class="good">LUCKY</span>' : '<span class="bad">UNLUCKY</span>'}`); return finishCheck(ch, c, ok); }
+  const d = dieFor(ch, c), b = bonusFor(ch, c) + (val(k.mod, G, c) || 0), dc = val(k.dc, G); const r = die(d); const tot = r + b;
+  let ok = tot >= dc; if (k.save && r === 1) ok = false;
+  note(`${esc(c.name)} — ${checkLabel(k)}: ${dchip(d)} <span class="die ${r === d ? 'h' : r === 1 ? 'o' : ''}">${r}</span>${sgn(b)} = <b>${tot}</b> vs DC ${dc}: ${ok ? '<span class="good">SUCCESS</span>' : '<span class="bad">FAILURE</span>'}`);
+  if (!ok && !k.save) { const short = dc - tot; const per = (c.cls === 'thief' || c.cls === 'halfling') ? 2 : 1; const need = Math.ceil(short / per); if (need <= c.abil.LCK - 3 && need <= 6) return luckOffer(ch, c, need, per); }
+  if (!ok && k.save) { const short = dc - tot; const per = (c.cls === 'thief' || c.cls === 'halfling') ? 2 : 1; const need = Math.ceil(short / per); if (r !== 1 && need <= c.abil.LCK - 3 && need <= 6) return luckOffer(ch, c, need, per); }
+  finishCheck(ch, c, ok);
+}
+function luckOffer(ch, c, need, per) {
+  PICK = { ch, c, need };
+  $('#main').innerHTML = `${flushNotes()}<h2 class="loc">Burn Luck?</h2><div class="story"><p>${esc(c.name)} falls short. Burning <b>${need}</b> point${need > 1 ? 's' : ''} of Luck${per > 1 ? ' (each worth +2 for a ' + CLS[c.cls].name.toLowerCase() + ')' : ''} would turn failure into success. Luck burned is gone ${per > 1 ? 'until it slowly returns with rest' : 'forever'}. ${esc(c.name)} has Luck ${c.abil.LCK}.</p></div><div class="choices"><button class="btn pri" onclick="burnLuckCheck()">Burn ${need} Luck</button><button class="btn" onclick="finishCheck(PICK.ch, PICK.c, false)">Accept fate</button></div>`; hud();
+}
+function burnLuckCheck() { const { ch, c, need } = PICK; c.abil.LCK -= need; note(`<span class="gold">${esc(c.name)} burns ${need} Luck. Fate bends.</span>`); finishCheck(ch, c, true); }
+function finishCheck(ch, c, ok) {
+  PICK = null;
+  if (ok) { if (ch.check.xp) gainXP(ch.check.xp); if (ch.passDo) { const x = ch.passDo(G, c); if (typeof x === 'string') return go(x); } return go(ch.pass || G.scene); }
+  if (ch.failDo) { const x = ch.failDo(G, c); if (typeof x === 'string') return go(x); }
+  return go(ch.fail || G.scene);
+}
+function actor() { return G.party.find(c => c.id === G.actor) || ready()[0]; }
+function aname() { const a = actor(); return a ? esc(a.name) : 'Someone'; }
+
+/* ---------- rendering ---------- */
+function hud() {
+  if (!G) { $('#hud').innerHTML = '<div class="who"><b>The Spire That Fell</b><span class="dim">Mudmarch, under the Barrow Hill</span></div>'; return; }
+  const act = C && C.order ? C.order[C.turn] : null;
+  $('#hud').innerHTML = `<div class="who"><b>Mudmarch</b><span>Day ${G.day} · <span class="gold">${G.gold} gp</span> · Shards ${G.shards}/3</span></div><div class="party">${G.party.map(c => `<div class="pc ${c.id === act ? 'act' : ''} ${c.alive ? '' : 'dead'} ${c.dying > 0 ? 'dying' : ''}" onclick="openChar('${c.id}')"><b>${esc(c.name)}</b> <span class="dim">${c.lvl ? CLS[c.cls].name.slice(0, 4) + ' ' + c.lvl : esc(c.occ).slice(0, 14)}</span>${c.pendingClass ? ' <span class="gold">★</span>' : ''}<div class="lbl"><span>HP ${Math.max(0, c.hp)}/${c.maxhp}</span><span>AC ${AC(c)} · L${c.abil.LCK}</span></div><div class="bar"><i style="width:${clamp(c.hp / c.maxhp * 100, 0, 100)}%;${c.hp / c.maxhp < .35 ? 'background:var(--pink)' : ''}"></i></div></div>`).join('')}</div>`;
+  $('#bStats').classList.toggle('alert', G.party.some(c => c.pendingClass && c.alive));
+}
+function fmt(t) { return String(t).trim().split(/\n\s*\n/).map(p => '<p>' + p.trim().replace(/\n/g, '<br>') + '</p>').join(''); }
+function flushNotes() { if (!pending.length) return ''; const h = '<div class="notes">' + pending.map(x => '<div>' + x + '</div>').join('') + '</div>'; pending = []; return h; }
+function go(id) {
+  if (typeof id === 'function') id = id(G);
+  let sc = S[id];
+  if (!sc) { console.error('Missing scene', id); note('<span class="bad">[missing scene: ' + esc(id) + ']</span>'); id = 'mm_square'; sc = S[id]; }
+  if (G && !living().length && id !== 'wipe') return go('wipe');
+  G.scene = id;
+  if (sc.enter) { const r = sc.enter(G); if (typeof r === 'string' && r !== id) return go(r); }
+  if (!living().length && id !== 'wipe') return go('wipe');
+  if (sc.safe) G.back = id;
+  if (id !== 'wipe') autosave(); render();
+}
+function tagFor(ch) {
+  let tag = '';
+  if (ch.check) { const k = ch.check; tag += `[${checkLabel(k)}${k.luck ? '' : ' DC ' + val(k.dc, G)}] `; }
+  if (ch.cost) tag += `[${ch.cost} gp] `; if (ch.fight) tag += '[FIGHT] '; if (ch.puzzle) tag += '[PUZZLE] ';
+  return tag;
+}
+function render() {
+  C = null; PZ = null; PICK = null;
+  const sc = S[G.scene]; let h = flushNotes();
+  const title = val(sc.title, G); if (title) h += `<h2 class="loc">${title}</h2>`;
+  h += `<div class="story">${fmt(val(sc.t, G) || '')}</div>`;
+  curChoices = []; let bh = '';
+  (val(sc.choices, G) || []).forEach(ch => {
+    if (!ch) return; if (ch.if && !ch.if(G)) return; if (ch.once && G.flags[ch.once]) return;
+    let lock = ch.lock ? ch.lock(G) : null;
+    if (!lock && ch.need && !has(ch.need)) lock = 'Requires ' + ITEMS[ch.need].name;
+    if (!lock && ch.cost && G.gold < ch.cost) lock = 'Need ' + ch.cost + ' gp';
+    let tag = tagFor(ch); if (lock) tag += '— ' + lock;
+    const i = curChoices.length; curChoices.push(ch);
+    bh += `<button class="${lock ? 'locked ' : ''}${ch.fight ? 'fightc ' : ''}${ch.travel ? 'travel' : ''}" ${lock ? 'aria-disabled="true"' : ''} onclick="choose(${i})">${val(ch.t, G)}${tag ? '<span class="tag">' + tag + '</span>' : ''}</button>`;
+  });
+  h += `<div class="choices">${bh}</div>`;
+  $('#main').innerHTML = h; $('#main').scrollTop = 0; hud();
+  if (G.party.some(c => c.pendingClass && c.alive) && !window._noClassPrompt) setTimeout(() => { const c = G.party.find(x => x.pendingClass && x.alive); if (c && !C && !PZ && $('#modal').hidden) openClassPick(c.id); }, 50);
+}
+function choose(i) {
+  const ch = curChoices[i]; if (!ch) return;
+  if (ch.lock && ch.lock(G)) return; if (ch.need && !has(ch.need)) return;
+  if (ch.cost) { if (G.gold < ch.cost) return; gold(-ch.cost); }
+  if (ch.once) G.flags[ch.once] = 1;
+  if (ch.do) { const r = ch.do(G); if (typeof r === 'string') return go(r); if (r === false) return render(); }
+  if (ch.check) return startCheck(ch);
+  if (ch.fight) return startCombat(ch.fight, ch);
+  if (ch.puzzle) return startPuzzle(val(ch.puzzle, G), ch.win, ch.lose);
+  if (ch.shop) return openShop(ch.shop);
+  if (ch.go) return go(ch.go);
+  render();
+}
+
+/* =================== COMBAT (party) =================== */
+function mkFoe(id, scale) {
+  const mm = MON[id]; if (!mm) { console.error('no monster', id); return null; }
+  const f = JSON.parse(JSON.stringify(mm)); f.id = id; f.uid = rnd(1e9);
+  if (scale && scale > 1) { f.hp = Math.round(f.hp * scale); f.atk += Math.round((scale - 1) * 4); f.ac += Math.round((scale - 1) * 2); f.xp = Math.round(f.xp * scale); }
+  f.hp = f.hp || dice(f.hd, 8).t; f.max = f.hp; f.st = {}; f.phased = false; return f;
+}
+function startCombat(spec, opts = {}) {
+  let ids = val(spec, G); if (!Array.isArray(ids)) ids = [ids];
+  combatSnap = { g: JSON.stringify(G), spec: ids, opts };
+  const scale = val(opts.scale, G) || 1;
+  C = { foes: ids.map(id => mkFoe(id, scale)).filter(Boolean), log: [], opts, round: 1, target: 0, buff: {}, over: false, fled: false, lb: 0, deed: 'none' };
+  if (opts.mirror) C.foes.push(...ready().slice(0, opts.mirror).map(mirrorOf));
+  const party = ready().map(c => ({ id: c.id, i: die(20) + mod(c, 'AGI') + smod(c, 'init') }));
+  party.sort((a, b) => b.i - a.i); C.order = party.map(p => p.id); C.turn = 0;
+  const foeInit = die(20) + Math.max(...C.foes.map(f => f.init || 0));
+  C.first = opts.surprise ? true : opts.ambush ? false : party[0].i >= foeInit;
+  C.surprised = !!opts.surprise;
+  clog(opts.intro || `<span class="bad">Foes:</span> ${C.foes.map(f => f.name).join(', ')}`);
+  clog(C.first ? '<span class="good">Your party acts first.</span>' : '<span class="bad">The enemy strikes first!</span>');
+  if (!C.first) { foesPhase(); if (!ready().length) return partyDown(); }
+  skipDead(); renderCombat();
+}
+function mirrorOf(c) { return { id: 'mirror', uid: rnd(1e9), name: 'Reflection of ' + c.name, hp: c.maxhp + 4, max: c.maxhp + 4, ac: AC(c), atk: atkBonus(c) + 1, dmg: [1, W(c).d, dmgBonus(c)], xp: 2 + c.lvl, type: 'aberration', st: {}, verb: 'mimics your strike' }; }
+function clog(h) { if (C) C.log.push(h); }
+function alive() { return C.foes.filter(f => f.hp > 0); }
+function curTarget() { let f = C.foes[C.target]; if (!f || f.hp <= 0) { const i = C.foes.findIndex(x => x.hp > 0); C.target = Math.max(0, i); f = C.foes[C.target]; } return f; }
+function activeChar() { return G.party.find(c => c.id === C.order[C.turn]); }
+function skipDead() { while (C.turn < C.order.length) { const c = activeChar(); if (c && c.alive && c.dying === 0 && !c.swallowed) return; C.turn++; } }
+function selT(i) { if (C.foes[i] && C.foes[i].hp > 0) { C.target = i; renderCombat(); } }
+function charAct(fn) {
+  if (!C || C.over) return; const c = activeChar(); if (!c) return;
+  const wasHidden = c.hidden; fn(c); C.lb = 0; if (wasHidden) c.hidden = false;
+  if (C.fled) return renderCombat();
+  if (!alive().length) return victory();
+  C.turn++; skipDead();
+  if (C.turn >= C.order.length) { foesPhase(); if (!ready().length && !living().some(x => x.dying > 0)) return partyDown(); endRound(); if (!ready().length) return partyDown(); C.turn = 0; skipDead(); C.surprised = false; }
+  renderCombat();
+}
+function autoRest() { const start = C.round; while (C && !C.over && C.round === start && C.turn < C.order.length) { charAct(c => meleeAttack(c, curTarget())); if (!C) return; } }
+function rollCrit(c, f) {
+  const d = critDie(c) + (c.lvl === 0 ? 0 : 0); const r = Math.max(1, die(d) + luckMod(c) + smod(c, 'crit'));
+  const e = CRITS[Math.min(CRITS.length - 1, Math.floor((r - 1) / 2))];
+  const res = e(c, f, r); clog(`<span class="gold">CRITICAL!</span> ${dchip(d)} ${r}: ${res.t}`); return res.extra || 0;
+}
+function rollFumble(c) {
+  const d = fumbleDie(c); const r = Math.max(1, die(d) - luckMod(c) - smod(c, 'fumble'));
+  const e = FUMBLES[Math.min(FUMBLES.length - 1, Math.floor((r - 1) / 2))];
+  clog(`<span class="bad">FUMBLE!</span> ${dchip(d)} ${r}: ${e(c)}`);
+}
+function meleeAttack(c, f, o = {}) {
+  if (!f || f.hp <= 0) return false;
+  const w = W(c); const K = CLS[c.cls];
+  let ab = atkBonus(c) + (o.pen || 0) + C.lb * ((c.cls === 'halfling' || c.cls === 'thief') ? 2 : 1);
+  let deed = 0; if (K.deed) { deed = die(K.deed[c.lvl - 1]); ab += deed; }
+  const back = (c.cls === 'thief' && (c.hidden || C.surprised)); if (back) ab += [0, 1, 3, 5, 7][c.lvl];
+  if (C.lb) { c.abil.LCK -= C.lb; clog(`<span class="gold">${esc(c.name)} burns ${C.lb} Luck.</span>`); }
+  const r = die(20); const tot = r + ab; const ac = f.ac + (f.st.shield ? 2 : 0);
+  const thr = K.threat || 20;
+  const tag = `${dchip(20)} <span class="die ${r >= thr ? 'h' : r === 1 ? 'o' : ''}">${r}</span>${sgn(ab)}${deed ? ` (deed ${dchip(K.deed[c.lvl - 1])}${deed})` : ''} = ${tot} vs AC ${ac}`;
+  if (r === 1) { clog(`${esc(c.name)} swings at ${f.name} — ${tag}`); rollFumble(c); return false; }
+  const hit = r >= thr || tot >= ac || back && r > 1 && tot >= ac;
+  if (!hit) { clog(`${esc(c.name)} attacks ${f.name} — ${tag} <span class="dim">miss</span>`); return false; }
+  let dmg = Math.max(1, dice(1, w.d, dmgBonus(c)).t + deed);
+  if (C.buff.bless) dmg += 0;
+  let extra = '';
+  if (w.vs && f.type === w.vs) { dmg += dice(1, 6).t; extra = ' (bane!)'; }
+  if (f.mirror && w.silver) dmg += 2;
+  clog(`${esc(c.name)} hits ${f.name} with ${w.name} — ${tag} → <span class="good">${dmg} damage${extra}</span>${back ? ' <span class="gold">BACKSTAB</span>' : ''}`);
+  let critX = 0; if (r >= thr || back) critX = rollCrit(c, f);
+  dmgFoe(f, dmg + critX);
+  if (deed >= 3 && C.deed !== 'none' && f.hp > 0) doDeed(c, f, deed);
+  return f.hp <= 0;
+}
+function doDeed(c, f, deed) {
+  const dt = C.deed;
+  if (dt === 'trip') { if (!f.big) { f.st.prone = 1; clog(`<span class="cy">Mighty Deed: ${esc(c.name)} sweeps ${f.name} off its feet!</span>`); } else clog(`${f.name} is too big to trip.`); }
+  if (dt === 'disarm') { f.st.weak = (f.st.weak || 0) + 2; clog(`<span class="cy">Mighty Deed: ${esc(c.name)} knocks ${f.name}'s weapon askew (−2 to its attacks).</span>`); }
+  if (dt === 'blind') { f.st.blind = 2; clog(`<span class="cy">Mighty Deed: ${esc(c.name)} flings dirt in ${f.name}'s eyes! (blinded 2 rounds)</span>`); }
+  if (dt === 'guard') { C.buff.guard = c.id; clog(`<span class="cy">Mighty Deed: ${esc(c.name)} plants themself to shield the weak (enemies attack them instead).</span>`); }
+  if (dt === 'cleave') { const o = alive().find(x => x !== f); if (o) { clog(`<span class="cy">Mighty Deed: ${esc(c.name)} carries the swing through to ${o.name}!</span>`); dmgFoe(o, dice(1, W(c).d, deed).t); } }
+}
+function dmgFoe(f, d) {
+  if (d <= 0) return false;
+  if (f.resist && f.resistType !== 'magic') { d = Math.ceil(d / 2); }
+  f.hp -= d; if (f.st.sleep) f.st.sleep = 0;
+  if (f.hp <= 0) {
+    if (f.rewind && !f.rewound) { f.rewound = true; f.hp = Math.ceil(f.max * .4); clog(`<span class="bad">⏪ Time folds backwards! ${f.name}'s wounds unhappen. It stands again!</span>`); return false; }
+    f.hp = 0; clog(`<span class="gold">✖ ${f.name} is slain.</span>`); G.kills++; freeSwallowed(f); return true;
+  }
+  if (f.phase2 && !f.phased && f.hp <= f.max * .5) { f.phased = true; const p = f.phase2; clog(`<span class="bad">⚠ ${p.msg}</span>`); if (p.atk) f.atk += p.atk; if (p.ac) f.ac += p.ac; if (p.summon) p.summon.forEach(id => { const mm = mkFoe(id); if (mm) C.foes.push(mm); }); if (p.mirror) C.foes.push(...ready().slice(0, p.mirror).map(mirrorOf)); }
+  return false;
+}
+function freeSwallowed(f) { G.party.forEach(c => { if (c.swallowed === f.uid) { c.swallowed = null; clog(`<span class="good">${esc(c.name)} tumbles free, slimy but alive!</span>`); } }); }
+function foeTarget(f) {
+  const g = C.buff.guard && G.party.find(c => c.id === C.buff.guard && c.alive && c.dying === 0); if (g && chance(.7)) return g;
+  const list = ready(); if (!list.length) return null; return pick(list);
+}
+function foesPhase() {
+  for (const f of C.foes) {
+    if (f.hp <= 0) continue; if (!ready().length) break;
+    if (f.st.turned > 0) { clog(`<span class="dim">${f.name} cowers from the holy symbol.</span>`); continue; }
+    if (f.st.sleep > 0) { clog(`<span class="dim">${f.name} snores.</span>`); continue; }
+    if (f.st.stun > 0) { clog(`<span class="dim">${f.name} is stunned.</span>`); continue; }
+    if (f.st.prone > 0) { clog(`<span class="dim">${f.name} scrambles back to its feet.</span>`); continue; }
+    if (f.special && chance(f.spc || .25)) { const ok = SPECIAL[f.special](f); if (ok !== false) continue; }
+    for (let k = 0; k < (f.n || 1); k++) foeAttack(f);
+  }
+  G.party.forEach(c => { if (c.swallowed) { const fz = C.foes.find(x => x.uid === c.swallowed); if (fz && fz.hp > 0) { const d = dice(1, 6).t; clog(`<span class="bad">${esc(c.name)} is being digested inside ${fz.name}: ${d} damage.</span>`); charDamage(c, d, 'digested'); } else c.swallowed = null; } });
+}
+function foeAttack(f, o = {}) {
+  const c = o.tgt || foeTarget(f); if (!c) return;
+  const ab = f.atk - (f.st.weak || 0) - (f.st.blind ? 4 : 0); const r = die(20); const ac = AC(c);
+  if (r === 1) { clog(`${f.name} lunges at ${esc(c.name)} and stumbles.`); return; }
+  if (!(r === 20 || r + ab >= ac)) { clog(`${f.name} ${f.verb || 'attacks'} ${esc(c.name)} — <span class="dim">misses</span> (${r}${sgn(ab)} vs ${ac})`); return; }
+  let d = Math.max(1, dice(f.dmg[0], f.dmg[1], f.dmg[2] || 0).t); if (r === 20) d *= 2;
+  clog(`${f.name} ${f.verb || 'hits'} ${esc(c.name)} — <span class="bad">${d} damage${r === 20 ? ' (crit!)' : ''}</span>`);
+  charDamage(c, d, f.name);
+  if (f.eff && c.alive && c.hp > 0) onHit(f, c);
+}
+function charDamage(c, d, why) {
+  if (c.mimage > 0) { c.mimage--; clog(`<span class="dim">The blow strikes one of ${esc(c.name)}'s mirror images.</span>`); return; }
+  c.hp -= d;
+  if (c.hp <= 0 && c.alive && c.dying === 0) clog(killC(c, 'slain by ' + why));
+}
+function onHit(f, c) {
+  if (f.eff === 'poison') { const r = die(20) + saveB(c, 'F'); if (r < (f.dc || 12)) { const d = dice(1, 4).t; clog(`<span class="bad">Poison! ${esc(c.name)} takes ${d} more.</span>`); charDamage(c, d, 'poison'); } }
+  if (f.eff === 'para') { const r = die(20) + saveB(c, 'F'); if (r < (f.dc || 12)) { c.para = 2; clog(`<span class="bad">${esc(c.name)} is paralyzed!</span>`); } }
+  if (f.eff === 'drain') { const r = die(20) + saveB(c, 'F'); if (r < (f.dc || 13)) { c.abil.STA = Math.max(3, c.abil.STA - 1); c.maxhp = Math.max(1, c.maxhp - 1); clog(`<span class="bad">${esc(c.name)} withers: −1 Stamina.</span>`); } }
+  if (f.eff === 'age') { const r = die(20) + saveB(c, 'W'); if (r < (f.dc || 14)) { c.abil.AGI = Math.max(3, c.abil.AGI - 1); clog(`<span class="bad">${esc(c.name)} ages ten years in a heartbeat: −1 Agility.</span>`); } }
+  if (f.eff === 'swallow' && !c.swallowed && chance(.35)) { c.swallowed = f.uid; clog(`<span class="bad">${f.name} SWALLOWS ${esc(c.name)} whole!</span>`); }
+}
+const SPECIAL = {
+  summon(f) { if (alive().length >= 6) return false; const mm = mkFoe(f.minion); C.foes.push(mm); clog(`<span class="bad">${f.name} calls forth ${mm.name}!</span>`); },
+  breath(f) { clog(`<span class="bad">${f.name} ${f.breathTxt || 'breathes fire'}!</span>`); ready().forEach(c => { const r = die(20) + saveB(c, 'R'); const d = dice(f.breath[0], f.breath[1]).t; const x = r >= (f.dc || 13) ? Math.floor(d / 2) : d; clog(`${esc(c.name)} takes ${x}.`); charDamage(c, x, f.name); }); },
+  fear(f) { clog(`${f.name} ${f.fearTxt || 'lets out a soul-chilling shriek'}!`); ready().forEach(c => { const r = die(20) + saveB(c, 'W'); if (r < (f.dc || 12)) { c.fear = 1; clog(`${esc(c.name)} is frozen with terror.`); } }); },
+  charm(f) { const c = foeTarget(f); if (!c) return false; const r = die(20) + saveB(c, 'W'); if (r < (f.dc || 13)) { const o = ready().filter(x => x !== c); clog(`<span class="bad">${f.name} whispers to ${esc(c.name)}, who turns on their friends!</span>`); if (o.length) { const t = pick(o); const d = dice(1, W(c).d, dmgBonus(c)).t; clog(`${esc(c.name)} strikes ${esc(t.name)} for ${d}.`); charDamage(t, Math.max(1, d), 'a charmed friend'); } } else clog(`${esc(c.name)} resists ${f.name}'s whispers.`); },
+  heal(f) { const h = dice(2, 6).t; f.hp = Math.min(f.max, f.hp + h); clog(`${f.name} ${f.healTxt || 'mends itself'} (+${h}).`); },
+  shield(f) { f.st.shield = 2; clog(`${f.name} raises a shimmering ward.`); },
+  mirror(f) { if (alive().length >= 5) return false; const c = pick(ready()); if (!c) return false; C.foes.push(mirrorOf(c)); clog(`<span class="bad">${f.name} pulls ${esc(c.name)}'s reflection out of the water!</span>`); },
+  sweep(f) { clog(`<span class="bad">${f.name} sweeps through the whole party!</span>`); ready().forEach(c => foeAttack(f, { tgt: c })); },
+};
+function endRound() {
+  C.round++;
+  C.foes.forEach(f => { if (f.hp <= 0) return; ['sleep', 'stun', 'prone', 'blind', 'shield', 'turned', 'burn'].forEach(k => { if (f.st[k] > 0) f.st[k]--; }); if (f.regen) f.hp = Math.min(f.max, f.hp + f.regen); if (f.st.burnD > 0) { f.st.burnD--; const d = dice(1, 6).t; clog(`${f.name} burns for ${d}.`); dmgFoe(f, d); } });
+  G.party.forEach(c => {
+    if (!c.alive) return;
+    if (c.para > 0) c.para--; if (c.fear > 0) c.fear--;
+    if (c.dying > 0) { c.dying--; if (c.dying === 0) { c.dying = -1; clog(killC(c, 'bled to death')); } }
+  });
+}
+function partyDown() {
+  // Anyone still bleeding gets a chance after the fight
+  C.over = true; const o = C.opts;
+  if (o.lose) { C = null; living().forEach(c => { if (c.hp <= 0) { c.hp = 1; c.dying = 0; } }); return go(o.lose); }
+  $('#main').innerHTML = `<h2 class="loc" style="color:var(--pink)">The Party Falls</h2><div class="story"><p>One by one they fall, and the darkness closes over them. In Mudmarch, the bell tolls for the ones who did not come back.</p></div><div class="clog">${C.log.slice(-8).map(x => '<div>' + x + '</div>').join('')}</div>
+    <div class="choices"><button onclick="retryFight()">Try the fight again</button><button onclick="loadSlot('auto')">Load autosave</button><button onclick="titleScreen()">Quit to title</button></div>`;
+  C = null; hud();
+}
+function retryFight() { if (!combatSnap) return titleScreen(); G = JSON.parse(combatSnap.g); pending = []; startCombat(combatSnap.spec, combatSnap.opts); }
+function tryFlee() { if (C.opts.noFlee) return; const b = Math.max(...ready().map(c => mod(c, 'AGI'))); const r = die(20) + b; if (r >= 11) { C.fled = true; clog('You flee!'); renderCombat(); } else { clog(`The party tries to flee (${r} vs 11) — <span class="bad">cut off!</span>`); C.turn = C.order.length; foesPhase(); if (!ready().length) return partyDown(); endRound(); C.turn = 0; skipDead(); renderCombat(); } }
+function victory() {
+  C.over = true; let xp = 0, money = 0; const loot = [];
+  C.foes.forEach(f => { xp += f.xp || 0; if (f.gold) money += Math.round(f.gold * (0.5 + Math.random())); (f.loot || []).forEach(([id, p]) => { if (chance(p)) loot.push(id); }); });
+  const o = C.opts; clog('<span class="good">— VICTORY —</span>');
+  G.party.forEach(c => { c.mshield = 0; c.mimage = 0; c.enlarged = 0; c.swallowed = null; c.para = 0; c.fear = 0; c.hidden = false; });
+  G.party.filter(c => c.alive && c.dying > 0).forEach(c => recoverBody(c));
+  if (money) gold(money); loot.forEach(id => give(id)); gainXP(Math.max(1, Math.round(xp)) + (o.bonusXP || 0));
+  const log = C.log.slice(-6); window._winOpts = o; C = null;
+  $('#main').innerHTML = `<h2 class="loc">Victory</h2><div class="clog">${log.map(x => '<div>' + x + '</div>').join('')}</div>${flushNotes()}<div class="choices"><button onclick="afterWin()">Continue</button></div>`;
+  hud();
+}
+function afterWin() { const o = window._winOpts || {}; if (!living().length) return go('wipe'); if (o.winDo) { const r = o.winDo(G); if (typeof r === 'string') return go(r); } if (o.win) return go(o.win); go(G.scene); }
+function useItemC(id) {
+  const it = ITEMS[id]; if (!has(id)) return;
+  charAct(c => {
+    take(id); const t = curTarget();
+    if (it.heal) { const tg = ready().concat(G.party.filter(x => x.alive && x.dying > 0)).sort((a, b) => a.hp / a.maxhp - b.hp / b.maxhp)[0]; const h = healC(tg, dice(it.heal[0], it.heal[1], it.heal[2] || 0).t); clog(`${esc(c.name)} gives ${it.name} to ${esc(tg.name)}: +${h} HP.`); }
+    if (it.oil) { const r = die(20) + mod(c, 'AGI'); if (r >= t.ac - 2) { const d = dice(1, 6).t; t.st.burnD = 1; clog(`${esc(c.name)} hurls burning oil at ${t.name}: <span class="good">${d}</span>, and it keeps burning.`); dmgFoe(t, d); } else clog(`${esc(c.name)}'s flask of oil shatters on the floor.`); }
+    if (it.holy) { if (t.unholy) { const d = dice(2, 4).t; clog(`${esc(c.name)} splashes holy water on ${t.name}: <span class="good">${d}</span>! It shrieks.`); dmgFoe(t, d); } else clog('The holy water does nothing to it.'); }
+    if (it.bomb) { clog(`${esc(c.name)} lobs ${it.name}!`); alive().forEach(f => { const d = dice(it.bomb[0], it.bomb[1]).t; clog(`${f.name}: ${d}`); dmgFoe(f, d); }); }
+  });
+}
+function hideAct() { charAct(c => { const r = die(20) + skillBonus(c, 'sneak'); if (r >= 12) { c.hidden = true; clog(`${esc(c.name)} melts into the shadows (${r}). Their next attack will be a backstab.`); } else clog(`${esc(c.name)} tries to hide (${r}) but is spotted.`); }); }
+function layOnHands(tid) {
+  charAct(c => {
+    const tg = G.party.find(x => x.id === tid); const r = die(20); const tot = r + mod(c, 'PER') + c.lvl + smod(c, 'turn');
+    if (r <= c.disapproval) return disapproval(c, r);
+    const n = tot >= 22 ? 4 : tot >= 20 ? 3 : tot >= 14 ? 2 : tot >= 12 ? 1 : 0;
+    if (!n) { c.disapproval++; clog(`${esc(c.name)} lays hands on ${esc(tg.name)} (${r}${sgn(tot - r)}=${tot}) — the god is silent. (Disapproval range now ${c.disapproval})`); return; }
+    const h = healC(tg, dice(n, 6).t); clog(`${esc(c.name)} lays hands on ${esc(tg.name)} (${tot}): <span class="good">+${h} HP</span>.`);
+  });
+}
+function disapproval(c, r) {
+  c.disapproval++;
+  const e = pick(['must spend the next hour in prayer (lose this turn)', 'is struck by divine lightning: 1d4 damage', 'feels the god turn away (−1 to all checks this fight)', 'loses the use of their healing until the next rest', 'is forgiven, barely']);
+  clog(`<span class="bad">DISAPPROVAL!</span> ${esc(c.name)} rolled ${r} (≤ ${c.disapproval - 1}). The god is displeased: ${esc(c.name)} ${e}.`);
+  if (e.includes('1d4')) charDamage(c, die(4), 'divine wrath');
+}
+function turnUnholy() {
+  charAct(c => {
+    const r = die(20); const tot = r + mod(c, 'PER') + c.lvl + smod(c, 'turn');
+    if (r <= c.disapproval) return disapproval(c, r);
+    const und = alive().filter(f => f.unholy);
+    if (tot < 12) { c.disapproval++; clog(`${esc(c.name)} raises the holy symbol (${tot}) — nothing happens. (Disapproval ${c.disapproval})`); return; }
+    const maxHD = tot >= 24 ? 6 : tot >= 20 ? 4 : tot >= 16 ? 3 : tot >= 14 ? 2 : 1;
+    clog(`<span class="cy">${esc(c.name)} turns the unholy (${tot})! Up to ${maxHD} HD affected.</span>`);
+    let any = false; und.forEach(f => { if ((f.hd || 1) <= maxHD) { any = true; if ((f.hd || 1) <= maxHD - 2 || tot >= 22) { clog(`<span class="gold">${f.name} is blasted to dust!</span>`); dmgFoe(f, f.hp); } else { f.st.turned = 3; clog(`${f.name} flees in terror.`); } } });
+    if (!any) clog('<span class="dim">Nothing here is unholy enough to answer.</span>');
+  });
+}
+function castSpell(id, burn = 0) {
+  charAct(c => {
+    const sp = SPELLS[id]; const div = sp.kind === 'divine';
+    if (burn) { const k = ['STR', 'AGI', 'STA'].sort((a, b) => c.abil[b] - c.abil[a])[0]; c.abil[k] -= burn; clog(`<span class="bad">${esc(c.name)} SPELLBURNS: ${burn} ${ABN[k]} pours into the spell!</span>`); }
+    const r = die(20); const tot = r + casterMod(c) + c.lvl + burn + smod(c, 'spell') + (sp.lvl === 2 ? -2 : 0);
+    if (div && r <= c.disapproval) return disapproval(c, r);
+    if (!div && r === 1) { c.lost[id] = 1; const cr = pick(CORRUPT); c.corruption.push(cr); clog(`<span class="bad">MISFIRE!</span> ${esc(c.name)}'s ${sp.name} goes horribly wrong. Corruption: ${esc(c.name)} ${cr}.`); if (chance(.5)) { const t = pick(ready()); const d = die(4); clog(`Wild magic scorches ${esc(t.name)} for ${d}.`); charDamage(t, d, 'misfire'); } return; }
+    clog(`<span class="vi">${esc(c.name)} casts ${sp.name}</span> — spell check ${dchip(20)} ${r}${sgn(tot - r)} = <b>${tot}</b>`);
+    if (tot < 12) { if (div) { c.disapproval++; clog(`The prayer goes unanswered. (Disapproval range ${c.disapproval})`); } else { c.lost[id] = 1; clog(`The spell fizzles and is lost for the day.`); } return; }
+    sp.fn(c, tot, curTarget());
+  });
+}
+function renderCombat(sub) {
+  if (!C) return;
+  if (C.fled) { const o = C.opts; C = null; note('<span class="dim">You escape.</span>'); return go(o.flee || G.back || 'mm_square'); }
+  const t = curTarget(); const c = activeChar();
+  let h = `<h2 class="loc">Battle — Round ${C.round}</h2><div class="foes">`;
+  C.foes.forEach((f, i) => { const st = [f.st.sleep ? 'ASLEEP' : '', f.st.stun ? 'STUNNED' : '', f.st.prone ? 'PRONE' : '', f.st.blind ? 'BLINDED' : '', f.st.turned ? 'TURNED' : '', f.unholy ? 'unholy' : ''].filter(Boolean).join(' '); h += `<div class="foe ${f === t ? 'sel' : ''} ${f.hp <= 0 ? 'dead' : ''}" onclick="selT(${i})"><div class="nm">${f.name}</div><div class="lbl"><span>${f.hp}/${f.max} hp</span><span>AC ${f.ac}</span></div><div class="bar foe"><i style="width:${f.hp / f.max * 100}%"></i></div><div class="dim">${st || '&nbsp;'}</div></div>`; });
+  h += '</div>';
+  h += `<div class="clog" id="clog">${C.log.slice(-40).map(x => '<div>' + x + '</div>').join('')}</div>`;
+  if (!c) { $('#main').innerHTML = h; hud(); return; }
+  const K = CLS[c.cls]; const w = W(c);
+  h += `<p style="margin:6px 0"><b class="gold">${esc(c.name)}</b> <span class="dim">(${esc(c.occ)}${c.lvl ? ', ' + K.name + ' ' + c.lvl : ''}) — HP ${c.hp}/${c.maxhp}, Luck ${c.abil.LCK}</span></p>`;
+  if (c.para > 0 || c.fear > 0) { h += `<div class="acts"><button class="btn danger" onclick="charAct(()=>clog('${esc(c.name)} cannot act.'))">${c.para ? 'Paralyzed' : 'Frozen with fear'} — pass</button></div>`; }
+  else {
+    h += `<div class="acts"><button class="btn pri" onclick="charAct(c=>{meleeAttack(c,curTarget()); if(c.cls==='halfling'&&curTarget()) meleeAttack(c,curTarget(),{pen:-2}); if(c.cls==='dwarf'&&c.shield&&curTarget()&&chance(.5)){const f=curTarget();const r=die(20)+atkBonus(c)-2;if(r>=f.ac){const d=die(3);clog(c.name+' bashes with a shield for '+d+'.');dmgFoe(f,d);}}})">Attack <small class="dim">${w.name} d${w.d}${K.deed ? ' + deed ' + dchip(K.deed[c.lvl - 1]) : ' ' + sgn(atkBonus(c))}</small></button>`;
+    if (K.caster && c.spells.length) h += `<button class="btn" onclick="renderCombat('sp')">Spells ▸</button>`;
+    if (c.cls === 'cleric') h += `<button class="btn" onclick="renderCombat('loh')">Lay on Hands ▸</button><button class="btn" onclick="turnUnholy()">Turn Unholy</button>`;
+    if (c.cls === 'thief' && !c.hidden) h += `<button class="btn" onclick="hideAct()">Hide (then backstab)</button>`;
+    h += `<button class="btn" onclick="renderCombat('it')">Items ▸</button>`;
+    if (C.turn < C.order.length - 1) h += `<button class="btn" onclick="autoRest()">Everyone attacks</button>`;
+    h += `<button class="btn danger" ${C.opts.noFlee ? 'disabled' : ''} onclick="tryFlee()">${C.opts.noFlee ? 'No escape' : 'Flee'}</button></div>`;
+    if (K.deed) h += `<label class="edge">Mighty Deed (on a deed roll of 3+): <select id="deedSel" onchange="C.deed=this.value">${['none', 'trip', 'disarm', 'blind', 'guard', 'cleave'].map(d => `<option value="${d}" ${C.deed === d ? 'selected' : ''}>${{ none: '— none —', trip: 'Trip', disarm: 'Disarm (weaken)', blind: 'Blinding strike', guard: 'Guard the weak', cleave: 'Cleave' }[d]}</option>`).join('')}</select></label>`;
+    if (c.abil.LCK > 3) h += `<label class="edge">Burn Luck on this attack: <select id="lbSel" onchange="C.lb=+this.value">${[0, 1, 2, 3, 4, 5].filter(n => n < c.abil.LCK - 2).map(n => `<option value="${n}" ${C.lb === n ? 'selected' : ''}>${n ? '+' + n * ((c.cls === 'halfling' || c.cls === 'thief') ? 2 : 1) + ' (burn ' + n + ')' : 'none'}</option>`).join('')}</select></label>`;
+    if (sub === 'sp') h += '<div class="sub">' + c.spells.map(id => { const s = SPELLS[id]; const lost = c.lost[id]; return `<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn small" style="flex:1" ${lost ? 'disabled' : ''} onclick="castSpell('${id}')"><b>${s.name}</b>${s.lvl > 1 ? ' <span class="vi">(L2)</span>' : ''}${lost ? ' <span class="bad">lost today</span>' : ''} — <span class="dim">${s.desc}</span></button>${!lost && s.kind === 'arcane' ? `<button class="btn small danger" onclick="castSpell('${id}',3)">Spellburn +3</button>` : ''}</div>`; }).join('') + '</div>';
+    if (sub === 'loh') h += '<div class="sub">' + G.party.filter(x => x.alive).map(x => `<button class="btn small" onclick="layOnHands('${x.id}')">${esc(x.name)} — HP ${x.hp}/${x.maxhp}${x.dying > 0 ? ' <span class="bad">DYING</span>' : ''}</button>`).join('') + '</div>';
+    if (sub === 'it') { const items = Object.keys(G.inv).filter(id => ITEMS[id].combat); h += '<div class="sub">' + (items.length ? items.map(id => `<button class="btn small" onclick="useItemC('${id}')"><b>${ITEMS[id].name}</b> ×${G.inv[id]} — <span class="dim">${ITEMS[id].desc}</span></button>`).join('') : '<div class="dim">No usable items.</div>') + '</div>'; }
+  }
+  $('#main').innerHTML = h; hud();
+  const cl = $('#clog'); if (cl) cl.scrollTop = cl.scrollHeight;
+}
+
+/* =================== PUZZLES =================== */
+function startPuzzle(p, win, lose) {
+  PZ = { ...p, win, lose, tries: p.tries || 3, input: '', guesses: [] };
+  if (p.type === 'mastermind') { const syms = (p.symset || ['⚙', '☿', '♄', '☽', '☉', '♃']).slice(0, p.syms || 6); const pool = [...syms]; PZ.syms = syms; PZ.code = []; for (let i = 0; i < (p.len || 4); i++) PZ.code.push(pool.splice(rnd(pool.length), 1)[0]); PZ.tries = p.tries || 8; }
+  if (p.type === 'lights') { const n = p.size || 4; PZ.n = n; PZ.cells = Array(n * n).fill(true); for (let k = 0; k < (p.moves || 6); k++) lightPress(rnd(n * n), true); if (PZ.cells.every(Boolean)) lightPress(0, true); PZ.presses = 0; PZ.orig = PZ.cells.slice(); }
+  if (p.type === 'simon') { PZ.seq = []; for (let i = 0; i < (p.len || 5); i++) PZ.seq.push(rnd(4)); PZ.pos = 0; PZ.lives = 3; PZ.showing = false; }
+  if (p.type === 'cipher') PZ.shift = 0;
+  if (p.type === 'order') PZ.picked = [];
+  renderPuzzle(); if (p.type === 'simon') setTimeout(simonShow, 600);
+}
+function pzEnd(ok) { const p = PZ; PZ = null; if (ok) { note('<span class="good">[Solved]</span>'); gainXP(p.xp === undefined ? 1 : p.xp); return go(p.win || G.scene); } note('<span class="bad">[Failed]</span>'); return go(p.lose || G.scene); }
+function pzBack() { PZ = null; render(); }
+function renderPuzzle() {
+  const p = PZ; let h = `<h2 class="loc">${p.title || 'Puzzle'}</h2><div class="pz"><div class="story">${fmt(p.prompt || '')}</div>`;
+  if (p.type === 'code') h += `<div class="disp">${esc(p.input) || '&nbsp;'}</div><div class="keypad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button onclick="pzKey('${n}')">${n}</button>`).join('')}<button onclick="pzKey('C')">C</button><button onclick="pzKey('0')">0</button><button onclick="pzKey('E')">⏎</button></div><div class="dim">Attempts left: ${p.tries}</div>`;
+  if (p.type === 'text') h += `<input type="text" id="pzIn" autocomplete="off" autocapitalize="none" placeholder="Your answer"><div class="choices"><button class="btn pri" onclick="pzText()">Answer</button>${p.hint ? `<button class="btn" onclick="PZ.showHint=true;renderPuzzle()">Ask the skull (hint)</button>` : ''}</div><div class="dim">Attempts left: ${p.tries}</div>${p.showHint ? `<p class="echo">${p.hint}</p>` : ''}`;
+  if (p.type === 'cipher') { const dec = caesar(p.cipher, p.shift); h += `<div class="disp" style="max-width:100%;font-size:18px;letter-spacing:.15em;word-break:break-word">${esc(dec)}</div><label class="dim" for="shiftR">Turn the brass dial: <b class="gold">${p.shift}</b></label><input id="shiftR" type="range" min="0" max="25" value="${p.shift}" style="width:100%;max-width:400px" oninput="PZ.shift=+this.value;renderPuzzle()"><p class="dim">Speak the word:</p><input type="text" id="pzIn" autocomplete="off"><div class="choices"><button class="btn pri" onclick="pzText()">Speak</button></div><div class="dim">Attempts left: ${p.tries}</div>`; }
+  if (p.type === 'mastermind') h += `<div class="dim">${p.len || 4} different symbols. <span class="good">● right symbol, right place</span> · <span class="gold">○ right symbol, wrong place</span>. Attempts left: <b class="gold">${p.tries}</b></div>` + p.guesses.map(g => `<div class="guess"><span>${g.g.join(' ')}</span><span class="good">${'●'.repeat(g.e)}</span><span class="gold">${'○'.repeat(g.n)}</span></div>`).join('') + `<div class="disp" style="font-size:22px">${p.input ? [...p.input].join(' ') : '&nbsp;'}</div><div class="sym">${p.syms.map(s => `<button onclick="mmKey('${s}')">${s}</button>`).join('')}</div><div class="choices" style="flex-direction:row;flex-wrap:wrap"><button class="btn small" onclick="mmKey('DEL')">Remove</button><button class="btn small pri" onclick="mmKey('GO')">Try it</button></div>`;
+  if (p.type === 'lights') h += `<div class="dim">${p.how || 'Touching one flips it and its four neighbours.'} Moves: ${p.presses}</div><div class="grid" style="grid-template-columns:repeat(${p.n},1fr)">${p.cells.map((c, i) => `<button class="cell ${c ? 'on' : ''}" aria-label="cell ${i + 1}" onclick="lightPress(${i})"></button>`).join('')}</div><div class="choices" style="flex-direction:row"><button class="btn small" onclick="lightReset()">Start over</button></div>`;
+  if (p.type === 'simon') { const cols = ['#f0b83c', '#e0573f', '#b39ae6', '#9cc25e']; h += `<div class="dim">${p.showing ? 'Watch...' : 'Repeat the sequence.'} Progress: ${p.pos}/${p.seq.length} · Mistakes allowed: ${p.lives}</div><div class="pads">${cols.map((c, i) => `<button class="pad" id="pad${i}" style="background:${c};color:${c}" aria-label="${(p.labels || [])[i] || 'pad ' + (i + 1)}" onclick="simonTap(${i})"></button>`).join('')}</div><div class="choices" style="flex-direction:row"><button class="btn small" onclick="simonShow()">Show again</button></div>`; }
+  if (p.type === 'order') h += `<div class="disp" style="max-width:100%;font-size:16px;letter-spacing:.05em">${p.picked.map(i => esc(p.items[i])).join(' → ') || '&nbsp;'}</div><div class="choices">${p.items.map((it, i) => p.picked.includes(i) ? '' : `<button class="btn small" onclick="ordPick(${i})">${esc(it)}</button>`).join('')}</div><div class="choices" style="flex-direction:row"><button class="btn small" onclick="PZ.picked=[];renderPuzzle()">Start over</button></div><div class="dim">Attempts left: ${p.tries}</div>`;
+  h += `<div class="choices">${p.noBack ? '' : '<button class="btn danger small" onclick="' + (p.giveUpFails ? 'pzEnd(false)' : 'pzBack()') + '">' + (p.giveUpFails ? 'Give up' : 'Step back') + '</button>'}</div></div>`;
+  $('#main').innerHTML = h; hud(); const inp = $('#pzIn'); if (inp) inp.addEventListener('keydown', e => { if (e.key === 'Enter') pzText(); });
+}
+function ordPick(i) { const p = PZ; p.picked.push(i); if (p.picked.length === p.items.length) { if (p.picked.every((v, k) => v === p.answer[k])) return pzEnd(true); p.tries--; p.picked = []; if (p.tries <= 0) return pzEnd(false); renderPuzzle(); $('#main').insertAdjacentHTML('afterbegin', '<div class="notes"><span class="bad">Wrong order.</span></div>'); return; } renderPuzzle(); }
+function pzKey(k) { const p = PZ; if (k === 'C') p.input = ''; else if (k === 'E') { if (p.input === p.answer) return pzEnd(true); p.tries--; p.input = ''; if (p.tries <= 0) return pzEnd(false); renderPuzzle(); $('#main').insertAdjacentHTML('afterbegin', '<div class="notes"><span class="bad">Clunk. Wrong.</span></div>'); return; } else if (p.input.length < 8) p.input += k; renderPuzzle(); }
+function norm(s) { return String(s).toLowerCase().replace(/[^a-z0-9 ]/g, '').replace(/\s+/g, ' ').trim(); }
+function pzText() { const p = PZ; const v = norm($('#pzIn').value); if (!v) return; const ans = (p.answers || [p.answer]).map(norm); if (ans.some(a => v === a || (a.length > 3 && v.split(' ').includes(a)))) return pzEnd(true); p.tries--; if (p.tries <= 0) return pzEnd(false); renderPuzzle(); $('#main').insertAdjacentHTML('afterbegin', '<div class="notes"><span class="bad">Wrong.</span></div>'); }
+function caesar(s, k) { return s.replace(/[A-Z]/g, c => String.fromCharCode((c.charCodeAt(0) - 65 + 26 - k) % 26 + 65)); }
+function mmKey(k) { const p = PZ; const cur = [...p.input]; if (k === 'DEL') cur.pop(); else if (k === 'GO') { if (cur.length !== p.code.length) return; let e = 0, n = 0; cur.forEach((s, i) => { if (p.code[i] === s) e++; else if (p.code.includes(s)) n++; }); p.guesses.push({ g: cur.slice(), e, n }); p.input = ''; p.tries--; if (e === p.code.length) return pzEnd(true); if (p.tries <= 0) { note('It was: ' + p.code.join(' ')); return pzEnd(false); } return renderPuzzle(); } else if (cur.length < p.code.length && !cur.includes(k)) cur.push(k); p.input = cur.join(''); renderPuzzle(); }
+function lightPress(i, silent) { const n = PZ.n, r = Math.floor(i / n), c = i % n; [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dr, dc]) => { const rr = r + dr, cc = c + dc; if (rr >= 0 && rr < n && cc >= 0 && cc < n) PZ.cells[rr * n + cc] = !PZ.cells[rr * n + cc]; }); if (silent) return; PZ.presses++; if (PZ.cells.every(Boolean)) return pzEnd(true); renderPuzzle(); }
+function lightReset() { PZ.cells = PZ.orig.slice(); PZ.presses = 0; renderPuzzle(); }
+function simonShow() { const p = PZ; if (!p || p.showing) return; p.showing = true; p.pos = 0; renderPuzzle(); p.seq.forEach((v, i) => { setTimeout(() => { const el = $('#pad' + v); if (el) el.classList.add('lit'); }, 500 + i * 650); setTimeout(() => { const el = $('#pad' + v); if (el) el.classList.remove('lit'); if (i === p.seq.length - 1 && PZ === p) { p.showing = false; renderPuzzle(); } }, 500 + i * 650 + 420); }); }
+function simonTap(i) { const p = PZ; if (!p || p.showing) return; const el = $('#pad' + i); if (el) { el.classList.add('lit'); setTimeout(() => el && el.classList.remove('lit'), 180); } if (p.seq[p.pos] === i) { p.pos++; if (p.pos >= p.seq.length) return setTimeout(() => pzEnd(true), 250); setTimeout(renderPuzzle, 190); } else { p.lives--; p.pos = 0; if (p.lives <= 0) return pzEnd(false); setTimeout(simonShow, 400); } }
+
+/* =================== MODALS =================== */
+function openModal(h) { $('#mbox').innerHTML = h; $('#modal').hidden = false; }
+function closeModal() { $('#modal').hidden = true; hud(); if (C) renderCombat(); else if (PZ) renderPuzzle(); else if (G && S[G.scene] && !window._title && !PICK) { window._noClassPrompt = true; render(); window._noClassPrompt = false; } }
+$('#modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
+function mhead(t) { return `<div class="mhead"><h3>${t}</h3><button class="btn small" onclick="closeModal()">Close</button></div>`; }
+function itemDesc(it) { const b = []; if (it.slot === 'weapon') b.push(`d${it.d}${it.missile ? ', missile' : ''}${it.enh ? ', +' + it.enh : ''}${it.vs ? ', bane of ' + it.vs : ''}`); if (it.slot === 'armor') b.push(`AC +${it.ac}, fumble d${it.fum}`); return (b.length ? '<span class="gold">' + b.join(' · ') + '</span> — ' : '') + (it.desc || ''); }
+function openInv() {
+  if (!G || window._title) return;
+  let h = mhead('Pack') + `<p>Purse: <b class="gold">${G.gold} gp</b>. Weapons and armor in the pack can be handed to any living party member.</p>`;
+  const ids = Object.keys(G.inv); if (!ids.length) h += '<p class="dim">The sack is empty.</p>';
+  ids.forEach(id => {
+    const it = ITEMS[id]; let ctl = '';
+    if (!C && (it.slot === 'weapon' || it.slot === 'armor' || it.slot === 'shield')) ctl += `<select onchange="if(this.value)equipTo('${id}',this.value)"><option value="">Give to…</option>${living().map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select>`;
+    if (!C && it.heal) ctl += `<select onchange="if(this.value)drinkOut('${id}',this.value)"><option value="">Use on…</option>${living().map(c => `<option value="${c.id}">${esc(c.name)} (${c.hp}/${c.maxhp})</option>`).join('')}</select>`;
+    if (!C && it.kind !== 'key' && it.price) ctl += `<button class="btn small danger" onclick="take('${id}');openInv()">Drop</button>`;
+    h += `<div class="row"><div class="info"><b>${it.name}</b>${G.inv[id] > 1 ? ' ×' + G.inv[id] : ''} <span class="dim">[${it.slot || it.kind}]</span><small>${itemDesc(it)}</small></div><div class="ctl">${ctl}</div></div>`;
+  });
+  openModal(h);
+}
+function equipTo(id, cid) { const c = G.party.find(x => x.id === cid); const it = ITEMS[id]; take(id); if (it.slot === 'shield') { if (c.shield) give('shield', 1, true); c.shield = true; } else { const sl = it.slot; const old = c[sl]; if (old && old !== 'fists') give(old, 1, true); c[sl] = id; } pending = []; autosave(); openInv(); hud(); }
+function drinkOut(id, cid) { const c = G.party.find(x => x.id === cid); const it = ITEMS[id]; take(id); healC(c, dice(it.heal[0], it.heal[1], it.heal[2] || 0).t); autosave(); openInv(); hud(); }
+function openStats() {
+  if (!G || window._title) return;
+  let h = mhead('The Party');
+  G.party.forEach(c => { h += `<div class="row"><div class="info"><b class="${c.alive ? '' : 'dim'}">${esc(c.name)}</b> <span class="dim">— ${esc(c.occ)}, ${c.lvl ? CLS[c.cls].name + ' ' + c.lvl : 'level 0'}${c.alive ? '' : ' (dead)'}</span>${c.pendingClass && c.alive ? ' <span class="gold">★ ready to choose a class</span>' : ''}<small>HP ${c.hp}/${c.maxhp} · AC ${AC(c)} · XP ${c.xp}/${XP_T[Math.min(MAX_LVL, c.lvl + 1)]}</small></div><div class="ctl">${c.pendingClass && c.alive ? `<button class="btn small pri" onclick="openClassPick('${c.id}')">Choose class</button>` : ''}<button class="btn small" onclick="openChar('${c.id}')">Sheet</button></div></div>`; });
+  if (G.deaths.length) h += `<h3 class="dim" style="margin-top:12px">The Fallen</h3><p class="dim" style="font-size:.9em">${G.deaths.map(esc).join('<br>')}</p>`;
+  openModal(h);
+}
+function openChar(cid) {
+  if (!G) return; const c = G.party.find(x => x.id === cid); if (!c) return; const K = CLS[c.cls];
+  let h = mhead(esc(c.name));
+  h += `<p>${esc(c.occ)} · ${c.race !== 'human' ? c.race + ' · ' : ''}${c.align} · ${c.lvl ? K.name + ' level ' + c.lvl : 'level 0'}${c.alive ? '' : ' · <span class="bad">DEAD</span>'}</p>`;
+  h += `<p style="font-family:var(--f-mono);font-size:13px">${['STR', 'AGI', 'STA', 'PER', 'INT', 'LCK'].map(k => `${k} ${c.abil[k]} (${sgn(m(c.abil[k]))})`).join(' · ')}</p>`;
+  h += `<p style="font-family:var(--f-mono);font-size:13px">HP ${c.hp}/${c.maxhp} · AC ${AC(c)} · Attack ${K.deed ? 'deed d' + K.deed[c.lvl - 1] : sgn(atkBonus(c))} · Crit ${dchip(critDie(c))} · Fumble ${dchip(fumbleDie(c))} · Fort ${sgn(saveB(c, 'F'))} Ref ${sgn(saveB(c, 'R'))} Will ${sgn(saveB(c, 'W'))}</p>`;
+  h += `<p><b>Birth augur:</b> ${esc(c.sign)} — Luck modifier (${sgn(c.signMod)}) applies to ${esc(c.signTxt)}.</p>`;
+  h += `<p><b>Weapon:</b> ${W(c).name} (d${W(c).d}) · <b>Armor:</b> ${c.armor ? ITEMS[c.armor].name : 'none'}${c.shield ? ' + shield' : ''}${c.trade ? ' · <b>Carries:</b> ' + esc(c.trade) : ''}</p>`;
+  if (c.spells.length) h += `<p><b>Spells:</b> ${c.spells.map(id => SPELLS[id].name + (c.lost[id] ? ' (lost)' : '')).join(', ')}${CLS[c.cls].caster === 'divine' ? ` · Disapproval range: 1–${c.disapproval}` : ''}</p>`;
+  if (c.corruption.length) h += `<p class="bad"><b>Corruption:</b> ${c.corruption.map(esc).join('; ')}</p>`;
+  if (c.pendingClass && c.alive) h += `<div class="choices"><button class="btn pri" onclick="openClassPick('${c.id}')">Choose a class</button></div>`;
+  openModal(h);
+}
+function openClassPick(cid) {
+  const c = G.party.find(x => x.id === cid); if (!c || !c.pendingClass) return;
+  let opts = c.race === 'dwarf' ? ['dwarf'] : c.race === 'elf' ? ['elf'] : c.race === 'halfling' ? ['halfling'] : ['warrior', 'wizard', 'cleric', 'thief'];
+  let h = mhead(`${esc(c.name)} becomes an adventurer`) + `<p>${esc(c.name)} the ${esc(c.occ)} has survived. ${opts.length === 1 ? 'Their blood decides their path:' : 'Choose their path. Consider their best abilities:'} <span style="font-family:var(--f-mono);font-size:13px">STR ${c.abil.STR} AGI ${c.abil.AGI} STA ${c.abil.STA} PER ${c.abil.PER} INT ${c.abil.INT} LCK ${c.abil.LCK}</span></p><div class="arch">`;
+  h += opts.map(k => `<button class="btn" onclick="setClass(G.party.find(x=>x.id==='${cid}'),'${k}');pending=[];autosave();openChar('${cid}')"><b>${CLS[k].name}</b><small>${CLS[k].desc}</small><small class="gold">Hit die d${CLS[k].hd}</small></button>`).join('');
+  openModal(h + '</div>');
+}
+function openJournal() {
+  if (!G || window._title) return;
+  let h = mhead('Journal'); const open = G.jorder.filter(id => !G.journal[id].done), done = G.jorder.filter(id => G.journal[id].done);
+  open.forEach(id => h += `<div class="row"><div class="info"><b class="gold">${G.journal[id].title}</b><small>${G.journal[id].text}</small></div></div>`);
+  if (done.length) h += '<h3 class="dim" style="margin-top:14px">Done</h3>' + done.map(id => `<div class="row"><div class="info"><b class="dim">✓ ${G.journal[id].title}</b><small>${G.journal[id].text}</small></div></div>`).join('');
+  openModal(h);
+}
+/* =================== SAVE / LOAD =================== */
+const SKEY = 'spireFell_v1_';
+function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function lsSet(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
+function autosave() { if (G && !C) lsSet(SKEY + 'auto', JSON.stringify(G)); }
+function saveSlot(n) { if (C) return; if (lsSet(SKEY + n, JSON.stringify(G))) openMenu('Saved to slot ' + n + '.'); else openMenu('Browser storage is unavailable — use Export instead.'); }
+function slotInfo(n) { const r = lsGet(SKEY + n); if (!r) return null; try { const g = JSON.parse(r); return `${g.party.filter(c => c.alive).map(c => esc(c.name)).join(', ') || 'no survivors'} · Day ${g.day}`; } catch (e) { return null; } }
+function loadSlot(n) { const r = lsGet(SKEY + n); if (!r) return; try { loadState(JSON.parse(r)); } catch (e) { console.error(e); } }
+function loadState(g) { G = g; C = null; PZ = null; pending = []; window._title = false; $('#modal').hidden = true; if (!S[G.scene]) G.scene = 'mm_square'; note('<span class="dim">Game loaded.</span>'); render(); }
+function openMenu(msg) {
+  let h = mhead('Menu'); if (msg) h += `<div class="notes">${msg}</div>`;
+  if (G && !window._title) { h += '<h3 class="dim">Save</h3>'; if (C) h += '<p class="dim">You cannot save during battle.</p>'; else [1, 2, 3].forEach(n => h += `<div class="row"><div class="info">Slot ${n}<small>${slotInfo(n) || 'empty'}</small></div><div class="ctl"><button class="btn small pri" onclick="saveSlot(${n})">Save</button></div></div>`); }
+  h += '<h3 class="dim" style="margin-top:12px">Load</h3>';
+  ['auto', 1, 2, 3].forEach(n => { const i = slotInfo(n); h += `<div class="row"><div class="info">${n === 'auto' ? 'Autosave' : 'Slot ' + n}<small>${i || 'empty'}</small></div><div class="ctl">${i ? `<button class="btn small" onclick="loadSlot('${n}')">Load</button>` : ''}</div></div>`; });
+  h += `<h3 class="dim" style="margin-top:12px">Transfer</h3><textarea id="saveCode" rows="3" placeholder="Save code"></textarea><div class="choices" style="flex-direction:row;flex-wrap:wrap">${G && !window._title ? '<button class="btn small" onclick="exportSave()">Export</button>' : ''}<button class="btn small" onclick="importSave()">Import</button></div>
+  <h3 class="dim" style="margin-top:12px">Options</h3><div class="choices" style="flex-direction:row;flex-wrap:wrap"><button class="btn small" onclick="document.body.classList.toggle('big');lsSet(SKEY+'big',document.body.classList.contains('big')?'1':'')">Toggle large text</button>${G && !window._title ? '<button class="btn small danger" onclick="titleScreen()">Quit to title</button>' : ''}</div>`;
+  openModal(h);
+}
+function exportSave() { const s = btoa(unescape(encodeURIComponent(JSON.stringify(G)))); const t = $('#saveCode'); t.value = s; t.select(); try { navigator.clipboard.writeText(s).catch(() => {}); } catch (e) {} }
+function importSave() { try { const g = JSON.parse(decodeURIComponent(escape(atob($('#saveCode').value.trim())))); if (!g.party || !g.scene) throw 0; loadState(g); } catch (e) { openMenu('That save code is not valid.'); } }
+
+/* =================== TITLE & FUNNEL CREATION =================== */
+function titleScreen() {
+  window._title = true; G = null; C = null; $('#modal').hidden = true; hud();
+  const a = slotInfo('auto');
+  $('#main').innerHTML = `<div class="title"><div class="tag">A funnel adventure for six doomed peasants</div><h1>The Spire<span>That Fell</span></h1>
+  <p class="dim" style="max-width:46ch;margin:0 auto">A star fell on the Barrow Hill. When the smoke cleared, a wizard's tower stood upside down in the earth. The village needs volunteers. The village has chosen you.</p>
+  <div class="menu">${a ? `<button class="btn pri" onclick="loadSlot('auto')">Continue <small class="dim">— ${a}</small></button>` : ''}<button class="btn" onclick="rollParty()">New Game</button><button class="btn" onclick="openMenu()">Load / Import</button><button class="btn" onclick="howTo()">How to Play</button></div></div>`;
+}
+function howTo() {
+  openModal(mhead('How to Play') + `<div class="story">
+  <p><b>The funnel.</b> You begin with six ordinary villagers with random stats, random jobs and terrible weapons. Most of them will die. Survivors who earn 10 XP become real adventurers: choose Warrior, Wizard, Cleric or Thief (dwarves, elves and halflings follow their blood).</p>
+  <p><b>Who goes first?</b> When something dangerous needs doing, you choose who tries. A villager trained for the task rolls a d20; anyone else rolls only a d10.</p>
+  <p><b>Weird dice.</b> Odd dice like the d3, d5, d7, d14 and d16 appear for deeds, criticals and fumbles.</p>
+  <p><b>Luck.</b> When a roll fails, a character may burn Luck points to make up the difference. Burned Luck is gone for good (thieves and halflings slowly recover theirs).</p>
+  <p><b>Battle.</b> Each living character acts in turn. Natural 20s roll on the critical table; natural 1s on the fumble table. Warriors and dwarves roll a deed die with every attack: a 3+ on a hit triggers the Mighty Deed you chose. Thieves hide and backstab. Wizards risk misfires and corruption; spellburn trades Strength, Agility or Stamina for power. Clerics heal and turn the unholy, but every failure tries their god's patience.</p>
+  <p><b>Death.</b> A level-0 villager at 0 HP dies. Adventurers bleed out instead: heal them in time, or someone rolls over the body after the fight and they may survive (a Luck roll).</p>
+  <p><b>Replacements.</b> The tavern in Mudmarch always has desperate villagers to hire.</p></div>`);
+}
+let _draft = [];
+function rollParty() {
+  window._title = true; _draft = [newChar(), newChar(), newChar(), newChar(), newChar(), newChar()];
+  showDraft();
+}
+function showDraft() {
+  $('#main').innerHTML = `<h2 class="loc">The Volunteers of Mudmarch</h2><div class="story"><p>The village elders drew lots. These six lost.</p></div><div class="who-pick">${_draft.map((c, i) => `<div class="btn" style="cursor:default"><b>${esc(c.name)}</b> <span class="dim">the ${esc(c.occ)}${c.race !== 'human' ? ' (' + c.race + ')' : ''}</span><br><span style="font-family:var(--f-mono);font-size:12px">STR ${c.abil.STR} AGI ${c.abil.AGI} STA ${c.abil.STA} PER ${c.abil.PER} INT ${c.abil.INT} LCK ${c.abil.LCK}</span><br><span class="dim" style="font-size:.85em">HP ${c.maxhp} · ${W(c).name} (d${W(c).d})${c.trade ? ' · ' + esc(c.trade) : ''}<br>Augur: ${esc(c.sign)} (${esc(c.signTxt)} ${sgn(c.signMod)})</span><br><button class="btn small" style="margin-top:6px" onclick="_draft[${i}]=newChar();showDraft()">Replace</button></div>`).join('')}</div>
+  <div class="choices"><button class="btn pri" onclick="beginFunnel()">Send them up the hill</button><button class="btn" onclick="rollParty()">Draw new lots for everyone</button><button class="btn small" onclick="titleScreen()">Back</button></div>`;
+}
+function beginFunnel() { newGame(_draft); window._title = false; go('f_intro'); }
+window.addEventListener('load', () => { if (lsGet(SKEY + 'big')) document.body.classList.add('big'); titleScreen(); });
+/* =================== OCCUPATIONS, AUGURS, NAMES =================== */
+const OCCS = [
+  { n: 'Alchemist\'s apprentice', w: 'staff', item: 'a flask of something that smokes', sk: ['lore'] },
+  { n: 'Animal trainer', w: 'club', item: 'a mangy, loyal dog', sk: ['talk'] },
+  { n: 'Armorer', w: 'hammer', item: 'a dented iron helmet', sk: ['force'] },
+  { n: 'Astrologer', w: 'dagger', item: 'a chart of the stars', sk: ['lore'] },
+  { n: 'Barber', w: 'razor', item: 'a pair of scissors', sk: ['talk'] },
+  { n: 'Beekeeper', w: 'staff', item: 'a jar of honey', sk: ['endure'] },
+  { n: 'Blacksmith', w: 'hammer', item: 'steel tongs', sk: ['force'] },
+  { n: 'Butcher', w: 'cleaver', item: 'a side of mutton', sk: ['force'] },
+  { n: 'Caravan guard', w: 'short_sword', item: 'a bolt of linen', sk: ['force', 'search'] },
+  { n: 'Cheesemaker', w: 'club', item: 'a wheel of terrible cheese', sk: ['endure'] },
+  { n: 'Cobbler', w: 'razor', item: 'a shoehorn', sk: ['traps'] },
+  { n: 'Confidence trickster', w: 'dagger', item: 'a fine (fake) noble\'s cloak', sk: ['talk', 'sneak'] },
+  { n: 'Cooper', w: 'crowbar', item: 'an empty barrel', sk: ['force'] },
+  { n: 'Cutpurse', w: 'dagger', item: 'a small locked box (empty)', sk: ['sneak', 'locks'] },
+  { n: 'Ditch digger', w: 'shovel', item: 'a bag of fine dirt', sk: ['endure'] },
+  { n: 'Dung collector', w: 'shovel', item: 'a bucket of dung', sk: ['endure'] },
+  { n: 'Falconer', w: 'dagger', item: 'a one-eyed falcon', sk: ['search'] },
+  { n: 'Farmer', w: 'pitchfork', item: 'a hen', sk: ['endure'] },
+  { n: 'Fortune-teller', w: 'dagger', item: 'a deck of greasy cards', sk: ['talk'] },
+  { n: 'Gambler', w: 'club', item: 'loaded dice', sk: ['talk'] },
+  { n: 'Grave digger', w: 'shovel', item: 'a trowel', sk: ['endure', 'search'] },
+  { n: 'Beggar', w: 'sling', item: 'a crutch', sk: ['sneak', 'talk'] },
+  { n: 'Herbalist', w: 'club', item: 'a pouch of herbs', sk: ['lore'] },
+  { n: 'Hunter', w: 'shortbow', item: 'a deer pelt', sk: ['search', 'sneak'] },
+  { n: 'Jester', w: 'dart', item: 'a belled cap', sk: ['talk'] },
+  { n: 'Locksmith', w: 'dagger', item: 'a roll of fine picks', sk: ['locks', 'traps'] },
+  { n: 'Mercenary', w: 'longsword', item: 'a scarred hide jerkin', sk: ['force'] },
+  { n: 'Miller', w: 'club', item: 'a sack of flour', sk: ['force'] },
+  { n: 'Minstrel', w: 'dagger', item: 'a cracked lute', sk: ['talk'] },
+  { n: 'Peat-cutter', w: 'shovel', item: 'a block of smoking peat', sk: ['endure'] },
+  { n: 'Rat-catcher', w: 'club', item: 'a net full of rats', sk: ['sneak'] },
+  { n: 'Scribe', w: 'dart', item: 'a sheaf of parchment', sk: ['lore'] },
+  { n: 'Smuggler', w: 'sling', item: 'a waterproof sack', sk: ['sneak'] },
+  { n: 'Squire', w: 'longsword', item: 'a steel helmet', sk: ['force'] },
+  { n: 'Tanner', w: 'staff', item: 'a stinking cowhide', sk: ['endure'] },
+  { n: 'Trapper', w: 'sling', item: 'a badger pelt', sk: ['traps', 'search'] },
+  { n: 'Woodcutter', w: 'handaxe', item: 'a bundle of firewood', sk: ['force', 'climb'] },
+  { n: 'Hedge-witch\'s apprentice', w: 'staff', item: 'a toad in a jar', sk: ['lore'] },
+  { n: 'Chimney sweep', w: 'club', item: 'a soot-black brush', sk: ['climb', 'sneak'] },
+  { n: 'Cartwright', w: 'hammer', item: 'a spare wheel', sk: ['force'] },
+  { n: 'Dwarven miner', w: 'mattock', item: 'a lantern', race: 'dwarf', sk: ['climb', 'search'] },
+  { n: 'Dwarven stonemason', w: 'hammer', item: 'a fine chisel', race: 'dwarf', sk: ['traps', 'force'] },
+  { n: 'Dwarven mushroom-farmer', w: 'shovel', item: 'a sack of pale mushrooms', race: 'dwarf', sk: ['endure'] },
+  { n: 'Elven forester', w: 'staff', item: 'a sprig of mistletoe', race: 'elf', sk: ['search', 'sneak'] },
+  { n: 'Elven sage', w: 'dagger', item: 'a book of riddles', race: 'elf', sk: ['lore'] },
+  { n: 'Elven falconer', w: 'dagger', item: 'a silver bird whistle', race: 'elf', sk: ['search'] },
+  { n: 'Halfling chicken-butcher', w: 'cleaver', item: 'a plucked chicken', race: 'halfling', sk: ['sneak'] },
+  { n: 'Halfling glovemaker', w: 'razor', item: 'four pairs of gloves', race: 'halfling', sk: ['traps'] },
+  { n: 'Halfling pie-seller', w: 'club', item: 'a basket of pies', race: 'halfling', sk: ['talk'] },
+  { n: 'Halfling vagabond', w: 'sling', item: 'a begging bowl', race: 'halfling', sk: ['sneak', 'talk'] },
+];
+const SIGNS = [
+  { n: 'Born during the red eclipse', t: 'all attack rolls', k: 'atk' },
+  { n: 'Suckled by a she-goat', t: 'melee attack rolls', k: 'melee' },
+  { n: 'First word was "duck"', t: 'missile attack rolls', k: 'missile' },
+  { n: 'Born in a slaughterhouse', t: 'damage rolls', k: 'dmg' },
+  { n: 'A comet passed at your birth', t: 'spell checks', k: 'spell' },
+  { n: 'Dropped as a baby, bounced', t: 'fumbles', k: 'fumble' },
+  { n: 'Survived the falling barn', t: 'Reflex saves', k: 'ref' },
+  { n: 'Ate the bad mushrooms and lived', t: 'Fortitude saves', k: 'fort' },
+  { n: 'Stared down a demon pig', t: 'Will saves', k: 'will' },
+  { n: 'Born with a caul', t: 'all saving throws', k: 'save' },
+  { n: 'Christened with holy mud', t: 'Armor Class', k: 'ac' },
+  { n: 'Biggest baby in the village', t: 'hit points', k: 'hp' },
+  { n: 'Born early and in a hurry', t: 'initiative', k: 'init' },
+  { n: 'Raised by a paranoid uncle', t: 'finding and disarming traps', k: 'trap' },
+  { n: 'Fell down a well and climbed out', t: 'sneaking, climbing and locks', k: 'skill' },
+  { n: 'Born holding a knife', t: 'critical hits', k: 'crit' },
+  { n: 'Blessed by a wandering saint', t: 'turning the unholy and laying on hands', k: 'turn' },
+];
+const NAMES = ['Agnes', 'Bertil', 'Cudbert', 'Dorcas', 'Edric', 'Fennimore', 'Gisela', 'Hob', 'Ingrid', 'Jory', 'Kettle', 'Ludo', 'Mabel', 'Ned', 'Osric', 'Prudence', 'Quill', 'Rowena', 'Silas', 'Tibbie', 'Ulric', 'Vesna', 'Wat', 'Yolande', 'Bran', 'Clem', 'Elsbeth', 'Gormley', 'Hilde', 'Magda', 'Piers', 'Ragna', 'Tobin', 'Wenna', 'Alder', 'Bess', 'Crispin', 'Dunstan', 'Fern', 'Godric'];
+const NAMES_D = ['Brokk Mudbeard', 'Dagna Ironsmell', 'Thrain Pebbleguts', 'Hilda Stonebottom', 'Orvik Coalnose', 'Kazra Deepdelve'];
+const NAMES_E = ['Aelindra', 'Thessaly Moonwhisper', 'Corisande', 'Ilvar Thistledown', 'Saelith', 'Vaeron Ashleaf'];
+const NAMES_H = ['Pip Underhedge', 'Rosie Bramblefoot', 'Odo Puddleby', 'Marigold Teaspoon', 'Bungo Mudwallow', 'Tansy Crumb'];
+
+/* =================== ITEMS =================== */
+const WP = (name, d, o = {}) => Object.assign({ name, d, slot: 'weapon', price: 0 }, o);
+Object.assign(ITEMS, {
+  fists: WP('Fists', 2), club: WP('Club', 4, { price: 3 }), staff: WP('Staff', 4, { price: 1 }), dagger: WP('Dagger', 4, { price: 3 }),
+  razor: WP('Razor', 3, { price: 2 }), hammer: WP('Hammer', 4, { price: 2 }), cleaver: WP('Cleaver', 6, { price: 4 }), shovel: WP('Shovel', 4, { price: 2 }),
+  crowbar: WP('Crowbar', 4, { price: 2 }), pitchfork: WP('Pitchfork', 8, { price: 3 }), mattock: WP('Mattock', 6, { price: 5 }),
+  sling: WP('Sling', 4, { missile: true, price: 2 }), dart: WP('Darts', 4, { missile: true, price: 1 }), shortbow: WP('Shortbow', 6, { missile: true, price: 25 }),
+  short_sword: WP('Short Sword', 6, { price: 7 }), longsword: WP('Longsword', 8, { price: 10 }), handaxe: WP('Handaxe', 6, { price: 4 }),
+  spear: WP('Spear', 8, { price: 3 }), mace: WP('Mace', 6, { price: 5 }), flail: WP('Flail', 6, { price: 6 }), warhammer: WP('Warhammer', 8, { price: 5 }),
+  battleaxe: WP('Battleaxe', 10, { price: 7 }), greatsword: WP('Two-Handed Sword', 10, { price: 15 }), crossbow: WP('Crossbow', 6, { missile: true, price: 30 }), longbow: WP('Longbow', 6, { missile: true, price: 40 }),
+  starsteel: WP('Starsteel Blade (+1)', 8, { enh: 1, price: 300, desc: 'Forged from the fallen star. Glows faintly.' }),
+  frogsticker: WP('Frogsticker (+1 spear)', 8, { enh: 1, vs: 'batrachian', price: 200, desc: 'Barbed spear of the fen-hunters. Bane of frog-things.' }),
+  gearbreaker: WP('Gearbreaker (+1 warhammer)', 8, { enh: 1, vs: 'construct', price: 250, desc: 'Bane of clockwork.' }),
+  silver_dagger: WP('Silvered Dagger', 4, { silver: true, price: 30, desc: 'Reflections and spirits fear silver.' }),
+  wardens_rod: WP('Warden\'s Rod (+2 mace)', 6, { enh: 2, vs: 'unholy', price: 500, desc: 'Xoth-Vaalen\'s badge of office.' }),
+  padded: { name: 'Padded Armor', slot: 'armor', ac: 1, fum: 8, price: 5 }, leather: { name: 'Leather Armor', slot: 'armor', ac: 2, fum: 8, price: 20 },
+  hide: { name: 'Hide Armor', slot: 'armor', ac: 3, fum: 12, price: 30 }, scale: { name: 'Scale Mail', slot: 'armor', ac: 4, fum: 12, price: 80 },
+  chain: { name: 'Chainmail', slot: 'armor', ac: 5, fum: 12, price: 150 }, banded: { name: 'Banded Mail', slot: 'armor', ac: 6, fum: 16, price: 250 },
+  plate: { name: 'Full Plate', slot: 'armor', ac: 8, fum: 16, price: 1200 }, starmail: { name: 'Starmail', slot: 'armor', ac: 5, fum: 8, price: 600, desc: 'Light chain that shimmers like the night sky.' },
+  shield: { name: 'Shield', slot: 'shield', price: 10, desc: '+1 AC.' },
+  brew: { name: 'Mother Hesk\'s Brew', kind: 'potion', heal: [2, 6, 0], combat: true, price: 25, desc: 'Heals 2d6. Tastes of mud and mint.' },
+  big_brew: { name: 'Thrice-Boiled Brew', kind: 'potion', heal: [4, 6, 0], combat: true, price: 70, desc: 'Heals 4d6.' },
+  oil: { name: 'Flask of Oil', kind: 'throwable', oil: true, combat: true, price: 3, desc: 'Lit and thrown: 1d6 fire, then 1d6 more.' },
+  holy_water: { name: 'Holy Water', kind: 'throwable', holy: true, combat: true, price: 25, desc: '2d4 to unholy things.' },
+  bomb: { name: 'Black Powder Bomb', kind: 'throwable', bomb: [2, 6], combat: true, price: 40, desc: '2d6 to every foe.' },
+  torch: { name: 'Torch', kind: 'tool', price: 1 }, rope: { name: 'Rope, 50 ft.', kind: 'tool', price: 2, desc: 'Helps with climbing.' },
+  pole: { name: 'Ten-Foot Pole', kind: 'tool', price: 1, desc: 'For poking things you would rather not touch.' },
+  gaoler_keys: { name: 'The Gaoler\'s Keys', kind: 'key', desc: 'A ring of keys pulled from a monster\'s flesh.' },
+  bishop_mitre: { name: 'The Toad-Bishop\'s Mitre', kind: 'loot', price: 120, desc: 'Gold and slime.' },
+  gear_heart: { name: 'A Brass Heart', kind: 'loot', price: 150, desc: 'Still ticking.' },
+  silver_comb: { name: 'Silver Comb', kind: 'loot', price: 90, desc: 'From the Lady of the lake.' },
+  gem: { name: 'Uncut Gem', kind: 'loot', price: 40, desc: 'Sellable.' }, coins: { name: 'Ancient Coins', kind: 'loot', price: 25, desc: 'Sellable.' },
+  star_glass: { name: 'Star-Glass Lens', kind: 'loot', price: 60, desc: 'A lens from the spire\'s telescope.' },
+});
+
+/* =================== CRITICALS, FUMBLES, CORRUPTION =================== */
+const CRITS = [
+  (c, f) => ({ t: `${esc(c.name)} lands a solid, ugly blow. +1d4 damage.`, extra: die(4) }),
+  (c, f) => ({ t: `A lucky thrust finds a gap in ${f.name}'s guard. +1d6 damage.`, extra: die(6) }),
+  (c, f) => { f.st.stun = 1; return { t: `${f.name} staggers, stunned by the blow! +2 damage.`, extra: 2 }; },
+  (c, f) => ({ t: `Something cracks wetly inside ${f.name}. +2d4 damage.`, extra: dice(2, 4).t }),
+  (c, f) => { f.st.blind = 2; return { t: `A spray of ichor in its own eyes blinds ${f.name}! +1d6 damage.`, extra: die(6) }; },
+  (c, f) => ({ t: `${esc(c.name)} strikes something vital. +2d6 damage.`, extra: dice(2, 6).t }),
+  (c, f) => { if (!f.big) f.st.prone = 1; return { t: `${f.name} is hurled off its feet! +1d8 damage.`, extra: die(8) }; },
+  (c, f) => ({ t: `A ghastly wound that bards will sing about, badly. +3d6 damage.`, extra: dice(3, 6).t }),
+  (c, f) => ({ t: `${esc(c.name)} finds ${f.name}'s heart, or the nearest equivalent. +4d6 damage.`, extra: dice(4, 6).t }),
+  (c, f) => ({ t: `A legendary strike! ${f.name} is nearly cleaved in two. +5d6 damage.`, extra: dice(5, 6).t }),
+];
+const FUMBLES = [
+  c => `${esc(c.name)} slips in something unmentionable but stays upright.`,
+  c => `${esc(c.name)} overswings wildly and looks foolish.`,
+  c => `${esc(c.name)} drops their ${W(c).name} and has to scrabble for it.`,
+  c => { const d = die(4); charDamage(c, d, 'own clumsiness'); return `${esc(c.name)} clips themself: ${d} damage.`; },
+  c => { const o = ready().filter(x => x !== c); if (!o.length) return `${esc(c.name)} nearly hits a friend, but there are none left.`; const t = pick(o); const d = Math.max(1, die(W(c).d)); charDamage(t, d, esc(c.name) + '\'s wild swing'); return `${esc(c.name)} hits ${esc(t.name)} by mistake for ${d}!`; },
+  c => { if (W(c).enh || c.weapon === 'fists') return `${esc(c.name)}'s weapon twists in their grip, but holds.`; const n = W(c).name; c.weapon = 'fists'; return `${esc(c.name)}'s ${n} snaps in half! They fight bare-handed now.`; },
+  c => { const d = die(6); charDamage(c, d, 'a bad fall'); return `${esc(c.name)} trips and lands face-first: ${d} damage.`; },
+  c => { const d = Math.max(1, die(W(c).d) + dmgBonus(c)); charDamage(c, d, 'a spectacular blunder'); return `A spectacular blunder! ${esc(c.name)} hits themself squarely for ${d}.`; },
+];
+const CORRUPT = ['grows a faint pelt of grey fur on their back', 'now smells permanently of brimstone', 'has eyes that glow faintly green in the dark', 'hears whispering at night', 'sweats tiny beads of quicksilver', 'has grown an extra finger', 'speaks in rhyme when angry', 'casts a shadow that moves a moment late', 'ages five years in an instant', 'loses every hair on their body', 'has a mouth that tastes of copper forever', 'leaves frost on whatever they touch'];
+
+/* =================== SPELLS =================== */
+const tier = t => t >= 24 ? 4 : t >= 20 ? 3 : t >= 18 ? 2 : t >= 14 ? 1 : 0;
+Object.assign(SPELLS, {
+  magic_missile: { kind: 'arcane', lvl: 1, name: 'Magic Missile', desc: 'Unerring bolts of force (more on a better spell check).', fn(c, t, f) { const n = [1, 2, 3, 4, 5][tier(t)]; let d = 0; for (let i = 0; i < n; i++) d += die(4) + c.lvl; clog(`${n} glowing missile${n > 1 ? 's' : ''} strike ${f.name}: <span class="good">${d}</span>.`); dmgFoe(f, d); } },
+  sleep: { kind: 'arcane', lvl: 1, name: 'Sleep', desc: 'Living foes fall asleep. Better checks affect more and stronger foes.', fn(c, t) { let pool = [3, 5, 6, 9, 14][tier(t)]; alive().filter(f => !f.unholy && f.type !== 'construct').sort((a, b) => (a.hd || 1) - (b.hd || 1)).forEach(f => { if ((f.hd || 1) <= pool && !f.boss) { pool -= (f.hd || 1); f.st.sleep = 3; clog(`${f.name} slumps, snoring.`); } }); if (pool === [3, 5, 6, 9, 14][tier(t)]) clog('Nothing here can be lulled to sleep.'); } },
+  color_spray: { kind: 'arcane', lvl: 1, name: 'Color Spray', desc: 'A blaze of colors stuns and blinds foes.', fn(c, t) { const n = [1, 2, 3, 6, 9][tier(t)]; alive().slice(0, n).forEach(f => { if (f.boss) { f.st.blind = 1; clog(`${f.name} is dazzled.`); } else { f.st.stun = 1 + (tier(t) >= 2 ? 1 : 0); clog(`${f.name} reels, stunned by the colors.`); } }); } },
+  fan_flames: { kind: 'arcane', lvl: 1, name: 'Fan of Flames', desc: 'Flame bursts from your fingers, burning every foe.', fn(c, t) { const n = [1, 2, 3, 4, 5][tier(t)]; alive().forEach(f => { const d = dice(n, 6).t; clog(`Flames wash over ${f.name}: <span class="good">${d}</span>.`); dmgFoe(f, d); }); } },
+  chill_touch: { kind: 'arcane', lvl: 1, name: 'Grave Chill', desc: 'Freezing touch: heavy damage to one foe.', fn(c, t, f) { const d = dice(2 + tier(t), 6).t; clog(`Killing cold grips ${f.name}: <span class="good">${d}</span>.`); dmgFoe(f, d); if (tier(t) >= 2) f.st.stun = 1; } },
+  magic_shield: { kind: 'arcane', lvl: 1, name: 'Magic Shield', desc: '+4 AC to the caster (the whole party on a great check).', fn(c, t) { if (tier(t) >= 3) { ready().forEach(x => x.mshield = 1); clog('Shimmering discs of force guard the whole party (+4 AC).'); } else { c.mshield = 1; clog(`A disc of force guards ${esc(c.name)} (+4 AC).`); } } },
+  enlarge: { kind: 'arcane', lvl: 1, name: 'Enlarge', desc: 'An ally grows huge: +1 attack, +2 damage.', fn(c, t) { const list = ready().sort((a, b) => b.abil.STR - a.abil.STR); const n = tier(t) >= 3 ? list.length : 1; list.slice(0, n).forEach(x => { x.enlarged = 1; clog(`${esc(x.name)} swells to twice their size!`); }); } },
+  choking_cloud: { kind: 'arcane', lvl: 1, name: 'Choking Cloud', desc: 'A green cloud chokes foes: damage and a chance to stun.', fn(c, t) { alive().forEach(f => { const d = dice(1 + tier(t), 4).t; dmgFoe(f, d); if (f.type !== 'construct' && !f.unholy && chance(.4 + .1 * tier(t))) f.st.stun = 1; clog(`${f.name} chokes and retches (${d}).`); }); } },
+  scorching_ray: { kind: 'arcane', lvl: 2, name: 'Scorching Rays', desc: 'Rays of fire, 2d6 each.', fn(c, t, f) { const n = [2, 2, 3, 4, 5][tier(t)]; for (let i = 0; i < n; i++) { const tt = curTarget(); if (!tt) break; const d = dice(2, 6).t; clog(`A ray scorches ${tt.name}: <span class="good">${d}</span>.`); dmgFoe(tt, d); } } },
+  mirror_image: { kind: 'arcane', lvl: 2, name: 'Mirror Image', desc: 'Illusory doubles absorb blows aimed at the caster.', fn(c, t) { c.mimage = [2, 3, 3, 4, 5][tier(t)]; clog(`${c.mimage} images of ${esc(c.name)} flicker into being.`); } },
+  shatter: { kind: 'arcane', lvl: 2, name: 'Shatter', desc: 'A ringing note that wrecks constructs and glass (lighter damage to others).', fn(c, t) { alive().forEach(f => { const d = (f.type === 'construct' || f.id === 'mirror' || f.glass) ? dice(3 + tier(t), 8).t : dice(1 + tier(t), 6).t; clog(`A shattering note rings through ${f.name}: <span class="good">${d}</span>.`); dmgFoe(f, d); }); } },
+  bless: { kind: 'divine', lvl: 1, name: 'Blessing', desc: 'The whole party gains +1 to attacks.', fn(c, t) { C.buff.bless = 1; clog('A warm light settles on the party (+1 attack).'); if (tier(t) >= 3) { ready().forEach(x => healC(x, die(4))); clog('...and soothes their hurts.'); } } },
+  smite: { kind: 'divine', lvl: 1, name: 'Holy Smite', desc: 'Divine fire strikes one foe; double damage to the unholy.', fn(c, t, f) { let d = dice(1 + tier(t), 8).t; if (f.unholy) d *= 2; clog(`A bolt of holy fire smites ${f.name}: <span class="good">${d}</span>${f.unholy ? ' — it SHRIEKS!' : ''}.`); dmgFoe(f, d); } },
+  sanctuary: { kind: 'divine', lvl: 1, name: 'Shield of the Faithful', desc: '+2 AC for the whole party.', fn(c, t) { C.buff.shieldP = 1; clog('The god\'s hand shields the party (+2 AC).'); } },
+  stillness: { kind: 'divine', lvl: 1, name: 'Word of Stillness', desc: 'A foe is held motionless.', fn(c, t, f) { f.st.stun = f.boss ? 1 : 1 + tier(t); clog(`${esc(c.name)} speaks a holy word. ${f.name} freezes in place.`); } },
+  wrath: { kind: 'divine', lvl: 2, name: 'Divine Wrath', desc: 'Holy fire falls on every foe.', fn(c, t) { alive().forEach(f => { let d = dice(2 + tier(t), 6).t; if (f.unholy) d += dice(1, 6).t; clog(`Holy fire falls on ${f.name}: <span class="good">${d}</span>.`); dmgFoe(f, d); }); } },
+  restore: { kind: 'divine', lvl: 2, name: 'Mass Mending', desc: 'Heals every party member.', fn(c, t) { G.party.filter(x => x.alive).forEach(x => { const h = healC(x, dice(1 + tier(t), 6).t); clog(`${esc(x.name)} +${h} HP.`); }); } },
+});
+
+/* =================== MONSTERS =================== */
+const MO = o => Object.assign({ hd: 1, ac: 10, atk: 0, dmg: [1, 4, 0], xp: 1, type: 'beast', init: 0, gold: 0, loot: [] }, o);
+Object.assign(MON, {
+  ceiling_rat: MO({ name: 'Upside-Down Rat', hp: 2, ac: 9, atk: 0, dmg: [1, 2, 0], xp: .3, verb: 'drops on and bites' }),
+  blood_moths: MO({ name: 'Blood-Moth Swarm', hd: 1, hp: 5, ac: 11, atk: 1, dmg: [1, 3, 0], xp: 1, verb: 'swarms' }),
+  glass_mite: MO({ name: 'Glass Mite', hp: 3, ac: 13, atk: 1, dmg: [1, 3, 0], xp: .5, glass: true, verb: 'nips' }),
+  chair: MO({ name: 'Possessed Chair', hp: 4, ac: 9, atk: 0, dmg: [1, 3, 0], xp: .5, type: 'construct', verb: 'clatters into' }),
+  ink_lurker: MO({ name: 'Ink-Lurker', hd: 2, hp: 11, ac: 11, atk: 2, dmg: [1, 4, 0], xp: 2, type: 'aberration', special: 'fear', fearTxt: 'spurts a cloud of black ink', dc: 10, verb: 'lashes' }),
+  gutterbeak: MO({ name: 'Gutterbeak', hp: 3, ac: 11, atk: 1, dmg: [1, 3, 0], xp: .5, verb: 'pecks' }),
+  homunculus: MO({ name: 'Homunculus Servant', hp: 3, ac: 12, atk: 0, dmg: [1, 3, 0], eff: 'para', dc: 8, xp: 1, verb: 'bites' }),
+  skeleton: MO({ name: 'Spire Guard Skeleton', hp: 5, ac: 10, atk: 0, dmg: [1, 4, 0], xp: 1, unholy: true, type: 'undead', verb: 'slashes' }),
+  gaoler: MO({ name: 'The Gaoler', hd: 4, hp: 18, ac: 11, atk: 2, dmg: [1, 6, 0], xp: 4, special: 'sweep', spc: .15, boss: true, big: true, verb: 'swings its chain-flail at', type: 'aberration' }),
+  wolf: MO({ name: 'Grey Wolf', hp: 8, ac: 12, atk: 2, dmg: [1, 6, 0], xp: 1, verb: 'bites' }),
+  bandit: MO({ name: 'Baron\'s Bully', hp: 7, ac: 13, atk: 2, dmg: [1, 8, 0], xp: 1, gold: 8, verb: 'cuts' }),
+  mud_goblin: MO({ name: 'Mud-Goblin', hp: 5, ac: 13, atk: 1, dmg: [1, 6, 0], xp: .5, gold: 3, verb: 'stabs' }),
+  giant_spider: MO({ name: 'Barrow Spider', hd: 3, hp: 14, ac: 14, atk: 3, dmg: [1, 6, 0], eff: 'poison', dc: 12, xp: 2, verb: 'bites' }),
+  corpse_candle: MO({ name: 'Corpse-Candle', hd: 2, hp: 10, ac: 16, atk: 3, dmg: [1, 6, 0], unholy: true, type: 'undead', xp: 2, verb: 'burns' }),
+  boar: MO({ name: 'Tusked Boar', hd: 3, hp: 15, ac: 12, atk: 3, dmg: [1, 8, 0], xp: 2, verb: 'gores' }),
+  // the fen
+  frogman: MO({ name: 'Frogman', hp: 6, ac: 13, atk: 2, dmg: [1, 6, 0], xp: 1, type: 'batrachian', gold: 2, verb: 'spears' }),
+  frog_priest: MO({ name: 'Frogman Priest', hd: 2, hp: 11, ac: 12, atk: 1, dmg: [1, 4, 0], xp: 2, type: 'batrachian', special: 'heal', healTxt: 'croaks a healing hymn', spc: .3, gold: 6, verb: 'strikes' }),
+  giant_leech: MO({ name: 'Giant Leech', hd: 2, hp: 9, ac: 11, atk: 2, dmg: [1, 4, 0], eff: 'poison', dc: 11, xp: 1, verb: 'latches onto' }),
+  bog_zombie: MO({ name: 'Bog Corpse', hd: 2, hp: 12, ac: 10, atk: 2, dmg: [1, 6, 0], unholy: true, type: 'undead', xp: 1, verb: 'claws' }),
+  toad_bishop: MO({ name: 'The Toad-Bishop', hd: 7, hp: 38, ac: 12, atk: 3, dmg: [1, 10, 0], eff: 'swallow', type: 'batrachian', special: 'summon', minion: 'frogman', spc: .2, xp: 8, boss: true, big: true, gold: 60, loot: [['bishop_mitre', 1]], verb: 'lashes its tongue at',
+    phase2: { msg: 'The Toad-Bishop bellows, and the water boils with frogmen!', summon: ['frogman'] } }),
+  // the orchard
+  gear_hound: MO({ name: 'Gear-Hound', hd: 3, hp: 14, ac: 15, atk: 3, dmg: [1, 8, 0], type: 'construct', xp: 2, verb: 'snaps at' }),
+  grafted: MO({ name: 'Grafted Villager', hd: 2, hp: 10, ac: 12, atk: 2, dmg: [1, 6, 0], xp: 1, verb: 'flails at' }),
+  brass_bees: MO({ name: 'Brass Bee Swarm', hd: 2, hp: 10, ac: 14, atk: 3, dmg: [1, 4, 0], type: 'construct', xp: 1, verb: 'stings' }),
+  scarecrow: MO({ name: 'Clockwork Scarecrow', hd: 3, hp: 18, ac: 12, atk: 3, dmg: [1, 8, 0], type: 'construct', special: 'fear', fearTxt: 'creaks its head all the way around and shrieks', dc: 12, xp: 2, verb: 'scythes' }),
+  gearwright: MO({ name: 'The Gearwright', hd: 8, hp: 48, ac: 15, atk: 4, dmg: [1, 8, 0], n: 2, type: 'construct', special: 'heal', healTxt: 'tightens its own bolts with a whirring wrench', spc: .2, xp: 9, boss: true, big: true, gold: 80, loot: [['gear_heart', 1]], verb: 'hammers',
+    phase2: { msg: 'The Gearwright\'s chest opens, releasing a pack of gear-hounds!', summon: ['gear_hound'] } }),
+  // the mirror lake
+  drowned_bride: MO({ name: 'Drowned Bride', hd: 3, hp: 16, ac: 12, atk: 3, dmg: [1, 6, 0], unholy: true, type: 'undead', special: 'fear', fearTxt: 'wails for her lost groom', dc: 12, xp: 2, verb: 'clutches' }),
+  lake_serpent: MO({ name: 'Lake Serpent', hd: 5, hp: 30, ac: 14, atk: 5, dmg: [2, 6, 0], xp: 3, big: true, verb: 'bites' }),
+  mirrored_lady: MO({ name: 'The Lady in the Lake', hd: 8, hp: 66, ac: 15, atk: 5, dmg: [1, 8, 0], special: 'mirror', spc: .3, xp: 10, boss: true, glass: true, gold: 60, loot: [['silver_comb', 1]], verb: 'rakes glass nails across',
+    phase2: { msg: 'The Lady\'s face cracks like a mirror. Behind it is something very old and very hungry. She begins to sing.', atk: 1 } }),
+  // the vault
+  time_wraith: MO({ name: 'Time-Wraith', hd: 4, hp: 18, ac: 14, atk: 4, dmg: [1, 8, 0], eff: 'age', dc: 13, unholy: true, type: 'undead', xp: 3, verb: 'brushes' }),
+  clock_warden: MO({ name: 'Clockwork Warden', hd: 6, hp: 40, ac: 17, atk: 5, dmg: [1, 10, 0], type: 'construct', special: 'sweep', spc: .25, xp: 4, big: true, verb: 'halberds' }),
+  void_hound: MO({ name: 'Void-Hound', hd: 4, hp: 20, ac: 14, atk: 4, dmg: [2, 4, 0], xp: 2, verb: 'savages' }),
+  hunger: MO({ name: 'The Hunger That Walks Backwards', hd: 12, hp: 75, ac: 15, atk: 5, dmg: [2, 6, 0], eff: 'age', dc: 14, special: 'sweep', spc: .25, unholy: true, type: 'undead', xp: 12, boss: true, big: true, rewind: true, verb: 'reaches backwards through time at',
+    phase2: { msg: 'The Hunger turns inside out. Seconds peel off it like skin and become Time-Wraiths!', summon: ['time_wraith'] } }),
+});
+function encounter() {
+  const lv = Math.max(...living().map(c => c.lvl));
+  if (lv <= 1) return pick([['wolf', 'wolf'], ['mud_goblin', 'mud_goblin', 'mud_goblin'], ['bandit', 'bandit'], ['giant_leech', 'bog_zombie']]);
+  if (lv === 2) return pick([['wolf', 'wolf', 'wolf'], ['giant_spider'], ['corpse_candle', 'bog_zombie'], ['boar', 'mud_goblin'], ['bandit', 'bandit', 'bandit']]);
+  return pick([['giant_spider', 'giant_spider'], ['corpse_candle', 'corpse_candle'], ['boar', 'boar'], ['void_hound'], ['time_wraith']]);
+}
+
+/* =================== SHOPS =================== */
+Object.assign(SHOPS, {
+  smith: { name: 'Old Gudrun\'s Forge', items: ['dagger', 'club', 'short_sword', 'longsword', 'handaxe', 'spear', 'mace', 'flail', 'warhammer', 'battleaxe', 'greatsword', 'sling', 'shortbow', 'crossbow', 'longbow', 'silver_dagger', 'padded', 'leather', 'hide', 'scale', 'chain', 'banded', 'shield'], greet: 'Old Gudrun has one arm and opinions about all of your weapons. "That\'s a shovel. You\'re going to fight a wizard\'s tower with a shovel?"' },
+  hesk: { name: 'Mother Hesk\'s Hut', items: ['brew', 'big_brew', 'holy_water'], greet: 'The village wise-woman stirs a pot that smells like a wet dog. "Drink it fast. It doesn\'t get better."' },
+  store: { name: 'Pell\'s Everything Shop', items: ['oil', 'torch', 'rope', 'pole', 'bomb', 'brew'], greet: 'Pell sells everything, by which he means oil, rope and whatever fell off a cart.' },
+});
+function openShop(id, tab = 'buy') {
+  const sh = SHOPS[id]; window._shop = id;
+  let h = `<div class="mhead"><h3>${sh.name}</h3><button class="btn small" onclick="closeModal()">Leave</button></div><p class="dim">${sh.greet}</p><p>Purse: <b class="gold">${G.gold} gp</b></p><div class="tabs"><button class="btn ${tab === 'buy' ? 'on' : ''}" onclick="openShop('${id}','buy')">Buy</button><button class="btn ${tab === 'sell' ? 'on' : ''}" onclick="openShop('${id}','sell')">Sell</button></div>`;
+  if (tab === 'buy') sh.items.forEach(iid => { const it = ITEMS[iid]; h += `<div class="row"><div class="info"><b>${it.name}</b> <span class="dim">[${it.slot || it.kind}]</span><small>${itemDesc(it)}</small></div><div class="ctl"><button class="btn small pri" ${G.gold < it.price ? 'disabled' : ''} onclick="buy('${iid}')">${it.price} gp</button></div></div>`; });
+  else { const ids = Object.keys(G.inv).filter(i => ITEMS[i].kind !== 'key' && ITEMS[i].price); if (!ids.length) h += '<p class="dim">Nothing to sell.</p>'; ids.forEach(iid => { const it = ITEMS[iid]; h += `<div class="row"><div class="info"><b>${it.name}</b> ×${G.inv[iid]}</div><div class="ctl"><button class="btn small" onclick="sell('${iid}')">Sell ${sellPrice(it)} gp</button></div></div>`; }); }
+  openModal(h);
+}
+function sellPrice(it) { return Math.max(1, Math.floor(it.price * (it.kind === 'loot' ? 1 : 0.5))); }
+function buy(iid) { const it = ITEMS[iid]; if (G.gold < it.price) return; G.gold -= it.price; give(iid, 1, true); pending = []; autosave(); openShop(window._shop, 'buy'); }
+function sell(iid) { const it = ITEMS[iid]; if (!take(iid)) return; G.gold += sellPrice(it); autosave(); openShop(window._shop, 'sell'); }
+/* =================== PART I: THE FUNNEL — THE INVERTED SPIRE =================== */
+const XV = t => `<span class="echo">"${t}"</span>`;
+const say = (who, t) => `<b>${who}:</b> <span class="say">"${t}"</span>`;
+function partyNames() { return living().map(c => esc(c.name)).join(', '); }
+function randC() { return pick(ready()) || living()[0]; }
+Object.assign(S, {
+  f_intro: {
+    title: 'Mudmarch, at Dawn',
+    enter: g => { if (!F('started')) { flag('started'); quest('main', 'The Spire on the Hill', 'A tower fell from the sky onto the Barrow Hill. The elders of Mudmarch have sent you to find out what is inside it, and to make it stop.'); } },
+    t: g => `Mudmarch is a village of peat-cutters and pig-keepers built on ground so wet that the houses lean on each other for support. Nothing interesting has ever happened here.
+
+Three nights ago, a star fell on the Barrow Hill.
+
+The whole village watched it come: a green-white streak that lit the marsh like noon, then a sound like the sky tearing, then a shock that knocked the pigs off their feet. In the morning, the smoke cleared, and there on the hill stood a <em>tower</em>. Black stone, a hundred feet tall, and upside down: its spire driven deep into the earth, its foundations and great iron door pointing at the clouds.
+
+Since then: cattle missing. Wells tasting of copper. Children dreaming of an eye. Old Ma Grue swears she saw a frog wearing a bishop's hat walk into the fen.
+
+The elders did the sensible thing. They drew lots. Now you stand at the foot of the Barrow Hill with whatever you could grab from home: ${partyNames()}.
+
+The Reeve, a fat man in a muddy sash, claps the nearest of you on the back. "Brave souls! Mudmarch will remember you!" He is already walking away. "Well. Mudmarch will remember <em>some</em> of you."`,
+    choices: [{ t: 'Climb the Barrow Hill', go: 'f_hill' }],
+  },
+  f_hill: {
+    title: 'The Barrow Hill',
+    t: g => `The hill is scorched black in a great circle. Old burial mounds have been torn open by the impact, and bones lie scattered among the heather. The tower looms over you, leaning slightly, its dark stone etched with silver runes that still glow faintly.
+
+Halfway up, you find the missing cattle. All six of them, hanging upside down from the tower's flying buttresses by their hind legs, drained white. Clouds of fat red moths circle them, wings whispering.
+
+The moths notice you.`,
+    choices: [
+      { t: 'Fight the moths', fight: ['blood_moths', 'blood_moths'], win: 'f_crack' },
+      { t: 'Light a smoky fire of peat and heather to drive them off', check: { skill: 'endure', dc: 10, ask: 'Someone has to stand in the smoke and fan it. Who?' }, pass: 'f_moths_smoke', failDo: (g, c) => hurtC(c, die(3), 'smoke and stings'), fail: 'f_moths_smoke' },
+    ],
+  },
+  f_moths_smoke: { title: 'The Barrow Hill', enter: g => gainXP(1), t: g => `The moths hate the smoke. They rise in a red cloud and drift away over the marsh, toward Mudmarch. That is a problem for later.`, choices: [{ t: 'Continue up the hill', go: 'f_crack' }] },
+  f_crack: {
+    title: 'The Rent in the Wall',
+    t: g => `Where the tower struck the hill, its wall split open: a jagged crack eight feet tall, halfway up the slope, leaking cold air and a smell like old pennies and burnt sugar. Beyond it is darkness and the drip of water. The great iron door is eighty feet over your heads. This is the only way in.
+
+Something scratches inside.`,
+    choices: [
+      { t: 'Send someone in first with a torch', check: { luck: true, ask: 'Who goes first into the dark?' }, pass: 'f_crack_ok', fail: 'f_crack_rats' },
+      { t: 'Everyone charge in together, yelling', go: 'f_crack_rats' },
+    ],
+  },
+  f_crack_ok: { title: 'The Rent in the Wall', enter: g => { gold(6); }, t: g => `${aname()} edges inside, torch held high. A dozen rats are clinging to what is now the ceiling, upside down, apparently confused about which way is down. They scatter. On the floor, ${aname()} finds a dead burglar's purse. Someone else got here first. It did not go well for them.`, choices: [{ t: 'Go deeper', go: 'f_hall' }] },
+  f_crack_rats: { title: 'The Rent in the Wall', t: g => `Rats rain down from the ceiling: fat, pale, upside-down rats, which drop onto you like ripe fruit, biting.`, choices: [{ t: 'Fight', fight: ['ceiling_rat', 'ceiling_rat', 'ceiling_rat', 'ceiling_rat'], win: 'f_hall' }] },
+  f_hall: {
+    title: 'The Hall of Hanging Furniture',
+    t: g => `You climb into a great hall turned on its head. The floor you stand on was once the ceiling: it is painted with stars and constellations, and a vast crystal chandelier rises from it like a frozen fountain. High above, bolted to what was once the floor, hang heavy oak tables, chairs, a harpsichord, a suit of armor, all upside down, all creaking.
+
+A bolt pops. Then another.`,
+    choices: [{ t: 'Look out above!', go: 'f_hall_fall' }],
+  },
+  f_hall_fall: {
+    title: 'The Hall of Hanging Furniture',
+    enter: g => { if (!F('hall_fell')) { flag('hall_fell'); note('The furniture comes crashing down!'); hurtAll(() => die(3), 'falling furniture', { t: 'R', dc: 10 }); } },
+    t: g => `Oak and iron crash down around you. When the dust settles, the chairs that landed upright begin, slowly, to walk. Wizard furniture: animated long ago, and very bored.`,
+    choices: [{ t: 'Smash the chairs', fight: ['chair', 'chair', 'chair'], win: 'f_stair' }],
+  },
+  f_stair: {
+    title: 'The Great Stair',
+    safe: true,
+    t: g => `A spiral stair runs through the heart of the inverted tower, wrapped around a hollow central shaft. Walking it is dizzying: the steps are on the underside, so you climb along the outer wall, gripping railings meant for hands. Up leads toward the old foundations, high in the sky. Down leads toward the spire's tip, buried in the hill.
+
+Doors open off the stair:
+${['Up: a door marked with a book (the library)', 'Up: a door scratched by claws (a menagerie)', 'Up, at the very top: a heavy iron gate (the cells)', 'Down: a door stained in many colors (a laboratory)', 'Down, at the very bottom: a silver door with no handle (the observatory)'].join('<br>')}
+
+${E3()}`,
+    choices: [
+      { t: 'Up: the library', if: g => !F('f_lib'), go: 'f_library' },
+      { t: 'Up: the menagerie', if: g => !F('f_men'), go: 'f_menagerie' },
+      { t: 'Up: the iron gate of the cells', if: g => !F('f_cells'), go: 'f_cells' },
+      { t: 'Down: the laboratory', if: g => !F('f_lab'), go: 'f_lab' },
+      { t: 'Down: the silver door', go: 'f_silver' },
+      { t: 'Rest a while on the stair (risky)', once: 'f_rested', do: g => { if (chance(.5)) return 'f_rest_attack'; living().forEach(c => healC(c, die(4))); note('You catch your breath. A few wounds stop bleeding.'); return 'f_stair'; } },
+    ],
+  },
+  f_rest_attack: { title: 'The Great Stair', t: g => 'You doze, and wake to the click of tiny glass legs. Glass mites, drawn by your warmth.', choices: [{ t: 'Fight', fight: ['glass_mite', 'glass_mite', 'glass_mite'], win: 'f_stair' }] },
+  f_library: {
+    title: 'The Library of Weeping Books',
+    t: g => `Books lie heaped on the ceiling-turned-floor where they fell from their shelves, thousands of them. They are weeping: black ink oozes from their pages and pools in sticky puddles. The shelves above you sag with the books that stayed put, upside down, their pages dangling like tongues.
+
+On a lectern bolted to the ceiling hangs a single book, upright now by chance, its pages glowing violet. It whispers.
+
+In the largest puddle of ink, something moves.`,
+    choices: [
+      { t: 'Fight the thing in the ink', fight: ['ink_lurker'], win: 'f_library2' },
+      { t: 'Creep around the puddle to the glowing book', check: { skill: 'sneak', dc: 11, ask: 'Who tiptoes past the ink?' }, pass: 'f_library2', fail: 'f_lib_lurker' },
+    ],
+  },
+  f_lib_lurker: { title: 'The Library of Weeping Books', t: g => `${aname()} steps in a puddle. The ink rises up in a shape like a squid made of handwriting.`, choices: [{ t: 'Fight', fight: ['ink_lurker'], ambush: true, win: 'f_library2' }] },
+  f_library2: {
+    title: 'The Library of Weeping Books',
+    t: g => `The glowing book hangs within reach now. Its cover is bound in something that might be leather. The whisper is clearer: it wants to be read.
+
+Among the fallen books, you also spot a few volumes worth taking: a gilt-edged atlas, a bestiary, a book of riddles.`,
+    choices: [
+      { t: 'Someone reads the glowing book', check: { luck: true, ask: 'Who dares to read the whispering book?' }, passDo: (g, c) => { c.abil.INT = Math.min(18, c.abil.INT + 2); c.base.INT = c.abil.INT; c.grimoire = 1; note(`<span class="good">${esc(c.name)}'s mind floods with arcane formulae. +2 Intelligence. (Should they become a wizard or elf, they'll know an extra spell.)</span>`); }, pass: 'f_library3', failDo: (g, c) => { hurtC(c, die(4) + 1, 'the book bites their face'); }, fail: 'f_library3' },
+      { t: 'Leave it alone', go: 'f_library3' },
+    ],
+  },
+  f_library3: { title: 'The Library of Weeping Books', enter: g => { if (!F('f_lib')) { flag('f_lib'); give('coins', 2); gainXP(1); } }, t: g => `You stuff the valuable-looking books into a sack. Old Pell will pay for those. Among them, pressed between pages, you find old coins.`, choices: [{ t: 'Back to the stair', go: 'f_stair' }] },
+  f_menagerie: {
+    title: 'The Menagerie',
+    t: g => `Cages hang from chains like birdcages, swinging gently, their doors smashed open in the fall. The room stinks of musk and droppings. Feathers drift.
+
+Something shrieks from above. Three birds with beaks like rusted gutters and eyes like boiled eggs swoop down.
+
+In the last cage, still locked, crouches a little red creature with bat wings and a long tail, clutching the bars. "Ooh! Visitors! Kill those beastly birds and let Pellmut out, and he'll give you a <em>gift</em>!"`,
+    choices: [{ t: 'Fight the gutterbeaks', fight: ['gutterbeak', 'gutterbeak', 'gutterbeak'], win: 'f_imp' }],
+  },
+  f_imp: {
+    title: 'The Menagerie',
+    t: g => `The imp grins with too many teeth. "Clever, strong, and handsome! Well, two out of three. Now. Let Pellmut out, and Pellmut grants one of you a wish. A little wish. Pellmut is a little imp."
+
+The cage lock is old and rusty.`,
+    choices: [
+      { t: 'Open the cage and make a wish', check: { luck: true, ask: 'Who makes the wish?' }, passDo: (g, c) => { const k = pick(['STR', 'AGI', 'STA', 'PER', 'INT']); c.abil[k] = Math.min(18, c.abil[k] + 3); c.base[k] = c.abil[k]; if (k === 'STA') { c.maxhp += 1; c.hp += 1; } note(`<span class="good">Pellmut snaps his fingers. ${esc(c.name)} feels different: +3 ${ABN[k]}! "Pleasure doing business!" The imp vanishes in a puff of sulfur.</span>`); }, pass: 'f_men_done', failDo: (g, c) => { const lost = Math.min(G.gold, 10); G.gold -= lost; note(`Pellmut cackles, snatches ${lost} gp and ${esc(c.name)}'s left boot, and vanishes in a puff of sulfur.`); }, fail: 'f_men_done' },
+      { t: 'Leave him locked up', do: g => note('"Rude!" Pellmut shrieks after you. "Pellmut will remember this!"'), go: 'f_men_done' },
+    ],
+  },
+  f_men_done: { title: 'The Menagerie', enter: g => { if (!F('f_men')) { flag('f_men'); gainXP(1); } }, t: g => `The cages creak in the silence.`, choices: [{ t: 'Back to the stair', go: 'f_stair' }] },
+  f_lab: {
+    title: 'The Laboratory',
+    t: g => `The laboratory is a ruin of shattered glass and spilled chemicals. Three great copper vats survived, upside down and welded to the ceiling, still bubbling and dripping into basins below: one purple, one green, one gold.
+
+Small grey figures scuttle between the benches: homunculi, the wizard's little servants, with pinched faces and needle teeth. They have been eating the spilled potions. They are not well.`,
+    choices: [{ t: 'Fight the homunculi', fight: ['homunculus', 'homunculus', 'homunculus'], win: 'f_vats' }],
+  },
+  f_vats: {
+    title: 'The Laboratory',
+    t: g => `The vats bubble. The basins below them are full. Somebody could drink from them. Somebody probably shouldn't.`,
+    choices: [
+      { t: 'Someone drinks from the purple vat', once: 'vat_p', check: { luck: true, ask: 'Who drinks the purple?' }, passDo: (g, c) => { c.maxhp += 3; c.hp = c.maxhp; note(`<span class="good">${esc(c.name)} glows briefly purple. They feel tougher: +3 max HP, fully healed.</span>`); }, pass: 'f_vats', failDo: (g, c) => hurtC(c, die(6), 'it burns going down'), fail: 'f_vats' },
+      { t: 'Someone drinks from the green vat', once: 'vat_g', check: { luck: true, ask: 'Who drinks the green?' }, passDo: (g, c) => { c.abil.LCK = Math.min(18, c.abil.LCK + 2); note(`<span class="good">${esc(c.name)} hiccups a four-leafed clover. +2 Luck.</span>`); }, pass: 'f_vats', failDo: (g, c) => { c.abil.PER = Math.max(3, c.abil.PER - 1); c.corruption.push('has faintly green skin'); note(`${esc(c.name)} turns faintly, permanently green. −1 Personality.`); }, fail: 'f_vats' },
+      { t: 'Someone drinks from the gold vat', once: 'vat_y', check: { luck: true, ask: 'Who drinks the gold?' }, passDo: (g, c) => { c.abil.STR = Math.min(18, c.abil.STR + 2); c.base.STR = c.abil.STR; note(`<span class="good">${esc(c.name)}'s muscles bulge. +2 Strength.</span>`); }, pass: 'f_vats', failDo: (g, c) => hurtC(c, die(8), 'liquid gold is not, it turns out, a drink'), fail: 'f_vats' },
+      { t: 'Search the benches for anything useful', once: 'lab_search', check: { skill: 'search', dc: 10, ask: 'Who searches the broken glass?' }, passDo: () => { give('oil', 2); give('brew'); }, pass: 'f_vats', failDo: (g, c) => hurtC(c, 1, 'cut on broken glass'), fail: 'f_vats' },
+      { t: 'Back to the stair', do: g => { if (!F('f_lab')) { flag('f_lab'); gainXP(1); } }, go: 'f_stair' },
+    ],
+  },
+  f_cells: {
+    title: 'The Cells',
+    t: g => `At the top of the stair, in what was once the deepest dungeon of the tower and is now its highest room, a great iron gate stands ajar. Beyond it, a long corridor of cells: thirty of them, carved with warding runes, their doors hanging open. Whatever they held is gone. All but one.
+
+Two skeletons in rusted livery stand guard at the gate. Their heads turn toward you with a creak.`,
+    choices: [{ t: 'Fight the skeleton guards', fight: ['skeleton', 'skeleton'], win: 'f_cells2' }],
+  },
+  f_cells2: {
+    title: 'The Cells',
+    t: g => `At the end of the corridor, a cell door is still locked. From inside comes a voice: "Hello? Hello! Is that the bones gone? Oh, thank the stars. Let me out! Please! I've been in here since the Tuesday before last!"
+
+A woman's face presses to the bars: grimy, cheerful, wearing a tinker's leather cap. "Ottilie Pfennig, travelling tinker. I went in through the crack to look for scrap, and that great ugly gaoler put me in here."
+
+Behind you, chains rattle. Something enormous is shuffling down the corridor.`,
+    choices: [{ t: 'Turn around', go: 'f_gaoler' }],
+  },
+  f_gaoler: {
+    title: 'The Gaoler',
+    t: g => `It fills the corridor: a bloated, hairless giant in a leather apron, its skin studded with keys — hundreds of keys, pushed into its flesh like pins in a cushion. Its face is a featureless iron mask. In one hand, it drags a chain with a spiked iron ball on the end.
+
+It was made to keep prisoners in. It does not understand that its prison has fallen out of the sky. It only knows that you are out of your cells.`,
+    choices: [{ t: 'Fight the Gaoler', fight: ['gaoler'], noFlee: true, win: 'f_gaoler_dead' }],
+  },
+  f_gaoler_dead: {
+    title: 'The Cells',
+    enter: g => { if (!F('f_cells')) { flag('f_cells'); give('gaoler_keys'); gold(15); } },
+    t: g => `The Gaoler topples, and the keys in its flesh jingle like a wind chime. You pull out the biggest of them: a silver key shaped like a crescent moon. And several others, for good measure.
+
+You unlock Ottilie's cell. She bounds out and shakes everyone's hand. "Right! You lot clearly need help. I'm coming with you. I know a bit about locks and a lot about running away."
+
+${living().length < 6 ? '<span class="good">Ottilie the tinker joins the party.</span>' : 'There is no room in your little band for one more, so Ottilie wishes you luck and scurries off toward the crack and home.'}`,
+    choices: [{ t: 'Back to the stair', do: g => { if (living().length < 6 && !F('ottilie')) { flag('ottilie'); const c = newChar(); c.name = 'Ottilie Pfennig'; c.occ = 'Tinker'; c.weapon = 'hammer'; c.train = ['locks', 'traps']; c.race = 'human'; G.party.push(c); } }, go: 'f_stair' }],
+  },
+  f_silver: {
+    title: 'The Silver Door',
+    t: g => `At the very bottom of the stair, where the spire's tip is buried in the hill, the steps end at a door of polished silver without hinge, handle or lock. Only a crescent-shaped hollow in its center.
+
+${has('gaoler_keys') ? 'The crescent key from the Gaoler\'s flesh would fit it perfectly.' : 'You need a key shaped like a crescent moon. Something up in the cells might have it.'}`,
+    choices: [
+      { t: 'Fit the crescent key into the door', need: 'gaoler_keys', go: 'f_sanctum' },
+      { t: 'Back up the stair', go: 'f_stair' },
+    ],
+  },
+  f_sanctum: {
+    title: 'The Observatory',
+    t: g => `The door melts away like mercury. Beyond lies the tower's peak, the observatory, now buried at its lowest point: a dome of cracked crystal pressed against packed earth and roots, lit by a faint green glow. A great brass telescope points down into the dirt.
+
+In the center of the room, on a throne of silver, sits a dead man: a wizard in robes stitched with constellations, his beard down to his knees, his skin dried tight over his skull. In his lap he holds a heavy mace topped with a crystal star.
+
+As you step closer, a ghostly figure rises from the corpse like steam from a kettle: the same wizard, younger, transparent, looking deeply annoyed.
+
+${XV('Oh, finally. Peasants. Of course it would be peasants.')}`,
+    choices: [{ t: '"Who are you?"', go: 'f_ghost' }],
+  },
+  f_ghost: {
+    title: 'The Ghost of Xoth-Vaalen',
+    t: g => `${XV('I am Xoth-Vaalen, Ninth Warden of the Sky-Gaol, Keeper of the Star-Engine, and now, apparently, dead. This tower was a prison. For nine hundred years it drifted above the clouds, holding things too dangerous to keep on the ground, kept aloft by a captive shard of a falling star.')}
+
+He gestures at a shattered housing of brass and crystal in the floor: a cage for something that is no longer there.
+
+${XV('I grew old. I grew careless. The Star-Engine cracked. We fell. And three of my prisoners escaped, each carrying off a piece of the engine\'s shattered star as they went. The Toad-Bishop, who wants to be worshipped, has gone to your fen. The Gearwright, who wants to improve everyone, has gone to some orchard. And the Lady in the Lake, who wants a face, has gone to the nearest still water.')}
+
+${XV('And that is not the worst of it.')} The ghost looks down. Beneath the floor, very faintly, something breathes. ${XV('The fourth prisoner never left. It is chained in the Deep Vault beneath this room, and the chains are failing without the engine. The Hunger That Walks Backwards. If it gets out, it will eat your village, then your yesterdays, then you will never have been born.')}`,
+    choices: [{ t: '"What do we do?"', go: 'f_ghost2' }],
+  },
+  f_ghost2: {
+    title: 'The Ghost of Xoth-Vaalen',
+    t: g => `${XV('Recover the three Star-Shards. Bring them here. With them, the engine can be rekindled, the chains restored, and this whole wretched tower lifted back into the sky where it belongs.')}
+
+He looks you over with professional disappointment.
+
+${XV('You will need to be considerably less pathetic first. I can help with that.')} He waves a ghostly hand, and a shiver of starlight passes through each of you. ${XV('Surviving my tower has taught you something, I suppose. Go home. Sleep. Become whatever it is you are going to become. Then come back stronger.')}
+
+He settles back into his corpse with a sigh. ${XV('And close the door on your way out. There is a draft.')}`,
+    choices: [{ t: 'Leave the spire', go: 'f_end' }],
+  },
+  f_end: {
+    title: 'Survivors',
+    enter: g => {
+      if (!F('funnel_done')) {
+        flag('funnel_done'); questDone('main', 'You survived the inverted spire and met the ghost of its warden.');
+        quest('shards', 'The Three Star-Shards', 'Recover the Star-Shards from the escaped prisoners: the Toad-Bishop in Gloomwater Fen, the Gearwright in the Brass Orchard, and the Lady in Stillwater Mere. Then return to the spire.');
+        living().forEach(c => { c.xp = Math.max(c.xp, 10); if (c.lvl === 0) c.pendingClass = true; });
+        note('<span class="gold">★ Every survivor of the funnel becomes a level-1 adventurer. Choose their classes now.</span>');
+      }
+    },
+    t: g => `You climb out through the crack into grey evening light. Of the volunteers who climbed the Barrow Hill this morning, ${living().length} come down. ${G.deaths.length ? 'You carry what you can of the others: ' + G.deaths.map(d => d.split(' — ')[0]).map(esc).join(', ') + '.' : 'Somehow, all of you made it. The village will never believe it.'}
+
+Something has changed in the ones who survived. They walk differently. They look at the hills and the fen and the dark line of the woods, and they see not danger but <em>opportunity</em>.
+
+<em>Choose a class for each survivor. Open the Party sheet if the prompt closes.</em>`,
+    choices: [{ t: 'Return to Mudmarch', go: 'mm_square' }],
+  },
+  wipe: {
+    title: 'The Bell Tolls',
+    t: g => `The last of your band falls. Somewhere far below, in Mudmarch, the bell rings.
+
+The fallen: ${G.deaths.slice(-8).map(esc).join('; ') || 'too many to name'}.
+
+But Mudmarch is a stubborn village, and the elders have more lots to draw. ${F('funnel_done') ? 'A new band of desperate villagers sets out, determined to finish what you began. They have your map, your notes, and a fresh supply of terrible weapons.' : 'Six more villagers are sent up the hill.'}`,
+    choices: [
+      { t: 'Send six new volunteers', do: g => { G.party = [newChar(), newChar(), newChar(), newChar(), newChar(), newChar()]; if (F('funnel_done')) G.party.forEach(c => { c.xp = 10; c.pendingClass = true; }); return F('funnel_done') ? 'mm_square' : 'f_hill'; } },
+    ],
+  },
+});
+function E3() { return living().length <= 2 ? XV ? '<em>Your band is getting thin. A few more doors, and there may be nobody left to open them.</em>' : '' : '<em>Explore the rooms in any order. The silver door at the bottom needs a key.</em>'; }
+/* =================== MUDMARCH (HUB) =================== */
+function travelTo(dest) { G.travelDest = dest; if (chance(.3)) { if (chance(.4)) { G.evt = pick(EVENTS); return 'travel_event'; } return 'travel_ambush'; } return dest; }
+const EVENTS = ['ev_shrine', 'ev_pedlar', 'ev_mushrooms', 'ev_bog', 'ev_tax', 'ev_pellmut', 'ev_cairn'];
+function maxLvl() { return Math.max(0, ...living().map(c => c.lvl)); }
+Object.assign(S, {
+  mm_square: {
+    title: 'Mudmarch',
+    safe: true,
+    t: g => `${pick(['Pigs root in the mud of the square.', 'Peat smoke hangs over the rooftops.', 'A goose chases a child across the square.', 'Rain drizzles on the thatch.', 'Washing flaps on a line strung between two leaning houses.'])} Mudmarch looks much the same as ever, except that people now stop and stare when you walk by. ${G.shards ? `Word has spread: you have recovered ${G.shards} of the three Star-Shards.` : 'Some of them are making the sign against evil. Some are making the sign for "owes me money."'}
+
+The upside-down tower looms on the Barrow Hill.`,
+    choices: [
+      { t: 'The Drowned Pig tavern (rest, hire, rumors)', go: 'mm_tavern' },
+      { t: 'Old Gudrun\'s Forge (weapons & armor)', shop: 'smith' },
+      { t: 'Mother Hesk\'s Hut (healing)', go: 'mm_hesk' },
+      { t: 'Pell\'s Everything Shop', shop: 'store' },
+      { t: 'Report to the Reeve', go: 'mm_reeve' },
+      { t: 'Set out from Mudmarch', go: 'mm_travel', travel: true },
+    ],
+  },
+  mm_tavern: {
+    title: 'The Drowned Pig',
+    safe: true,
+    t: g => `The Drowned Pig is a low, smoky room where the floor is mostly straw and the ale is mostly water. The landlady, Big Wenna, takes one look at you and pours drinks without being asked. In the corner, a few desperate-looking villagers nurse their cups, watching you with a mixture of fear and hope.
+
+${living().length < 4 ? '<em>Your band has room for more. Desperate villagers can be hired here.</em>' : ''}`,
+    choices: [
+      { t: 'Rent beds and rest (3 gp)', cost: 3, do: g => restParty(), go: 'mm_tavern' },
+      { t: 'Hire a desperate villager (5 gp)', if: g => living().length < 5, cost: 5, do: g => { const c = newChar(); G.party.push(c); note(`<span class="good">${esc(c.name)} the ${esc(c.occ)} joins your band${c.race !== 'human' ? ' (' + c.race + ')' : ''}. ${c.race === 'human' ? 'They grip their ' + W(c).name.toLowerCase() + ' with white knuckles.' : ''}</span>`); }, go: 'mm_tavern' },
+      { t: 'Buy a round and listen to gossip (1 gp)', cost: 1, go: 'mm_rumor' },
+      { t: 'Back to the square', go: 'mm_square' },
+    ],
+  },
+  mm_rumor: {
+    title: 'The Drowned Pig',
+    t: g => pick([
+      '"The frogmen in Gloomwater Fen have built a church on stilts. You can hear them croaking hymns at night. Something big sits on the altar."',
+      '"Old Hob\'s apple orchard went strange. The trees are brass now. Brass! And the scarecrows walk."',
+      '"Don\'t look into Stillwater Mere. My cousin looked into Stillwater Mere. Now there\'s two of my cousin, and one of them\'s wrong."',
+      '"Frog-things hate fire. Everything hates fire, really."',
+      '"Clockwork things don\'t care for a hammer. Gudrun says so, anyway."',
+      '"Silver for the Mere. My gran always said: silver for anything that lives in a mirror."',
+      '"That ghost wizard in the tower? My nan says wizards are worse dead than alive. More time on their hands."',
+      '"If you\'re going to die, die in a way that makes a good song. That\'s my advice."',
+      '"Mother Hesk\'s brew tastes like a dog\'s bath, but it works."',
+      '"Pell\'s black powder bombs are wonderful, until they aren\'t."',
+    ]),
+    choices: [{ t: 'Another round (1 gp)', cost: 1, go: 'mm_rumor' }, { t: 'Back', go: 'mm_tavern' }],
+  },
+  mm_hesk: {
+    title: 'Mother Hesk\'s Hut',
+    t: g => `Mother Hesk is a hunched old woman with a beard better than most men's. Her hut is hung with drying herbs, dead birds and things in jars. "Hurt, are you? Course you are. Sit."`,
+    choices: [
+      { t: 'Have your wounds tended (2 gp per person hurt)', if: g => living().some(c => c.hp < c.maxhp), lock: g => G.gold < 2 * living().filter(c => c.hp < c.maxhp).length ? 'Not enough gold' : null, do: g => { const n = living().filter(c => c.hp < c.maxhp).length; gold(-2 * n); living().forEach(c => { c.hp = c.maxhp; c.dying = 0; }); note('<span class="good">Poultices, stitches and something foul to drink. Everyone is healed.</span>'); }, go: 'mm_hesk' },
+      { t: 'Buy her brews', shop: 'hesk' },
+      { t: 'Ask her to lift a curse or corruption (30 gp)', if: g => living().some(c => c.corruption.length), cost: 30, do: g => { const c = living().find(x => x.corruption.length); const x = c.corruption.pop(); note(`Mother Hesk mutters, spits and slaps ${esc(c.name)} hard across the face. ${esc(c.name)} no longer ${esc(x)}.`); }, go: 'mm_hesk' },
+      { t: 'Back to the square', go: 'mm_square' },
+    ],
+  },
+  mm_reeve: {
+    title: 'The Reeve\'s House',
+    t: g => `The Reeve receives you in his parlor, which is the only room in Mudmarch with a carpet. ${G.shards >= 3 ? '"All three! Then go, go, end this business before that thing in the hill wakes up!"' : G.shards ? `"Excellent work! Excellent! ${G.shards} of three! Do carry on."` : '"Ah, our brave volunteers. Still alive! How unexpected. Splendid."'}`,
+    choices: [
+      { t: 'Claim the Reeve\'s bounty for the shards you\'ve found', if: g => G.shards > (F('reeve_paid') || 0), do: g => { const n = G.shards - (F('reeve_paid') || 0); flag('reeve_paid', G.shards); gold(40 * n); note('"The village is grateful," he says, counting out coins with obvious pain.'); }, go: 'mm_reeve' },
+      { t: 'Back to the square', go: 'mm_square' },
+    ],
+  },
+  mm_travel: {
+    title: 'The Marsh Roads',
+    t: g => `Causeways of packed earth and rotten planks wind across the marsh between Mudmarch and the wider world. The fog never quite lifts.
+
+<em>Shards recovered: ${G.shards}/3.</em>`,
+    choices: [
+      { t: g => `Gloomwater Fen — the Toad-Bishop ${F('shard_fen') ? '<span class="dim">(done)</span>' : '<span class="gold">(easiest)</span>'}`, travel: true, go: () => travelTo('fn_edge') },
+      { t: g => `The Brass Orchard — the Gearwright ${F('shard_orchard') ? '<span class="dim">(done)</span>' : '<span class="gold">(harder)</span>'}`, travel: true, go: () => travelTo('or_gate') },
+      { t: g => `Stillwater Mere — the Lady in the Lake ${F('shard_mere') ? '<span class="dim">(done)</span>' : '<span class="gold">(hardest)</span>'}`, travel: true, go: () => travelTo('mr_shore') },
+      { t: 'The Inverted Spire', travel: true, go: 'sp_return' },
+      { t: 'Wander the marsh looking for trouble', go: g => { G.travelDest = 'mm_travel'; return 'travel_ambush'; } },
+      { t: 'Back to Mudmarch', go: 'mm_square' },
+    ],
+  },
+  travel_ambush: {
+    title: 'On the Causeway',
+    t: g => pick(['Shapes rise out of the reeds.', 'Something splashes in the ditch beside you. Then something else.', 'The fog parts, and you are not alone.', 'A twig snaps. You are surrounded.']),
+    choices: [
+      { t: 'Fight', fight: () => encounter(), win: g => G.travelDest, flee: g => G.travelDest, winDo: g => { if (chance(.3)) give(pick(['brew', 'oil', 'coins', 'gem'])); return G.travelDest; } },
+      { t: 'Slip away through the reeds', check: { skill: 'sneak', dc: 12, auto: 'best' }, pass: g => G.travelDest, fail: 'travel_ambush_fail' },
+    ],
+  },
+  travel_ambush_fail: { title: 'On the Causeway', t: g => 'Someone splashes. You\'re spotted.', choices: [{ t: 'Fight', fight: () => encounter(), noFlee: true, winDo: g => G.travelDest }] },
+  travel_event: { title: 'On the Causeway', enter: g => G.evt || 'ev_shrine', t: '', choices: [] },
+  ev_shrine: {
+    title: 'A Moss-Covered Shrine',
+    t: g => 'A little stone shrine to some forgotten marsh god, half-sunk in the bog. Someone has left a bowl of milk there recently.',
+    choices: [
+      { t: 'Leave an offering (5 gp)', cost: 5, do: g => { living().forEach(c => healC(c, die(6))); note('<span class="good">The fog brightens for a moment. Everyone feels better.</span>'); }, go: g => G.travelDest },
+      { t: 'Drink the milk', check: { luck: true, ask: 'Who drinks the offering?' }, passDo: (g, c) => { c.abil.LCK += 1; note(`${esc(c.name)} feels oddly blessed. +1 Luck.`); }, pass: g => G.travelDest, failDo: (g, c) => { c.abil.LCK -= 1; note(`The milk is sour, and so is the god. ${esc(c.name)} loses 1 Luck.`); }, fail: g => G.travelDest },
+      { t: 'Move on', go: g => G.travelDest },
+    ],
+  },
+  ev_pedlar: {
+    title: 'A Pedlar',
+    t: g => 'A pedlar with a donkey loaded with pots and pans waves cheerfully. "Brews! Oil! Things that go bang!"',
+    choices: [
+      { t: 'Buy a brew (20 gp)', cost: 20, do: g => give('brew'), go: g => G.travelDest },
+      { t: 'Buy a bomb (35 gp)', cost: 35, do: g => give('bomb'), go: g => G.travelDest },
+      { t: 'Move on', go: g => G.travelDest },
+    ],
+  },
+  ev_mushrooms: {
+    title: 'A Ring of Mushrooms',
+    t: g => 'A perfect ring of glowing blue mushrooms grows in a clearing. The air inside it shimmers.',
+    choices: [
+      { t: 'Step inside the ring', check: { luck: true, ask: 'Who steps into the fairy ring?' }, passDo: (g, c) => { const k = pick(['STR', 'AGI', 'STA', 'PER', 'INT']); c.abil[k] = Math.min(18, c.abil[k] + 1); c.base[k] = c.abil[k]; note(`${esc(c.name)} dances for what feels like a minute and is gone for an hour. They come back changed: +1 ${ABN[k]}.`); }, pass: g => G.travelDest, failDo: (g, c) => { G.day++; note(`${esc(c.name)} dances for what feels like a minute. You wait for a whole day. They come back very confused.`); }, fail: g => G.travelDest },
+      { t: 'Eat a mushroom', check: { save: 'F', dc: 12, ask: 'Who eats the glowing mushroom?' }, passDo: (g, c) => { c.maxhp += 1; c.hp += 1; note(`${esc(c.name)} sees the true shape of the world for a moment. +1 max HP.`); }, pass: g => G.travelDest, failDo: (g, c) => hurtC(c, die(4), 'violently ill'), fail: g => G.travelDest },
+      { t: 'Walk around it', go: g => G.travelDest },
+    ],
+  },
+  ev_bog: {
+    title: 'Sucking Bog',
+    t: g => 'The causeway has collapsed into bog. You have to wade.',
+    choices: [{ t: 'Wade across, holding on to each other', do: g => { living().forEach(c => { const r = die(20) + mod(c, 'STR'); if (r < 8) hurtC(c, die(3), 'nearly drowned in the bog'); }); }, go: g => G.travelDest }],
+  },
+  ev_tax: {
+    title: 'The Baron\'s Collector',
+    t: g => 'A man in the Baron\'s colors sits on a horse in the road, flanked by two bullies with clubs. "Road tax," he says. "Ten gold. Per head."',
+    choices: [
+      { t: 'Pay (10 gp)', cost: 10, go: g => G.travelDest },
+      { t: 'Talk your way out of it', check: { skill: 'talk', dc: 12 }, pass: g => G.travelDest, fail: 'ev_tax_fight' },
+      { t: 'Refuse', go: 'ev_tax_fight' },
+    ],
+  },
+  ev_tax_fight: { title: 'The Baron\'s Collector', t: g => '"Wrong answer."', choices: [{ t: 'Fight', fight: ['bandit', 'bandit', 'bandit'], winDo: g => { gold(20); return G.travelDest; }, flee: g => G.travelDest }] },
+  ev_pellmut: {
+    title: 'A Familiar Imp',
+    t: g => F('f_men') ? `A puff of sulfur, and a little red imp is sitting on a fencepost. "You again!" says Pellmut. "Pellmut has a bargain! One of you gives Pellmut three Luck, and Pellmut gives you a shiny thing!"` : 'A small red bat-winged creature watches you from a fencepost, then vanishes in a puff of sulfur.',
+    choices: [
+      { t: 'Trade 3 Luck for a shiny thing', if: g => F('f_men'), check: { luck: true, ask: 'Who trades their Luck to the imp?' }, passDo: (g, c) => { c.abil.LCK -= 3; give(pick(['starsteel', 'silver_dagger', 'big_brew', 'bomb'])); note('"Wonderful!" The imp vanishes.'); }, pass: g => G.travelDest, failDo: (g, c) => { c.abil.LCK -= 3; note('Pellmut takes the Luck, giggles, and vanishes without giving anything. Imps.'); }, fail: g => G.travelDest },
+      { t: 'Move on', go: g => G.travelDest },
+    ],
+  },
+  ev_cairn: {
+    title: 'An Old Cairn',
+    t: g => 'A barrow-cairn by the road, its capstone cracked by the shock of the falling star.',
+    choices: [
+      { t: 'Dig for grave goods', check: { skill: 'search', dc: 11 }, passDo: () => { give(pick(['gem', 'coins', 'coins'])); gold(5 + die(10)); }, pass: g => G.travelDest, fail: 'ev_cairn_wake' },
+      { t: 'Leave the dead in peace', go: g => G.travelDest },
+    ],
+  },
+  ev_cairn_wake: { title: 'An Old Cairn', t: g => 'The dead do not want to be disturbed.', choices: [{ t: 'Fight', fight: () => maxLvl() >= 2 ? ['corpse_candle', 'skeleton', 'skeleton'] : ['skeleton', 'skeleton'], winDo: g => { give('coins'); return G.travelDest; } }] },
+});
+/* =================== PART II: THE THREE PRISONERS =================== */
+function shardGot(key, name) { if (F(key)) return; flag(key); G.shards++; note(`<span class="gold">✦ STAR-SHARD RECOVERED: ${name} (${G.shards}/3)</span>`); gainXP(12); }
+Object.assign(S, {
+  /* ---- Gloomwater Fen ---- */
+  fn_edge: {
+    title: 'Gloomwater Fen',
+    safe: true,
+    t: g => `Gloomwater Fen is a drowned forest of black willows and stagnant pools, thick with midges. Frogs croak in their thousands. Then, all at once, they stop.
+
+${F('shard_fen') ? 'The fen is quieter now. The frogs croak ordinary frog-croaks.' : 'In the silence you hear it, far off: a deep, rhythmic croaking from many throats. A hymn.'}`,
+    enter: g => { if (!F('fn_q')) { flag('fn_q'); quest('fen', 'The Toad-Bishop', 'In Gloomwater Fen, frogmen worship an escaped prisoner: the Toad-Bishop, who swallowed one of the Star-Shards.'); } },
+    choices: [
+      { t: 'Follow the hymn into the fen', if: g => !F('shard_fen'), go: 'fn_path' },
+      { t: 'Hunt in the fen', fight: () => pick([['frogman', 'frogman'], ['giant_leech', 'giant_leech'], ['bog_zombie', 'frogman']]), winDo: g => 'fn_edge' },
+      { t: 'Return to the causeway', go: 'mm_travel' },
+    ],
+  },
+  fn_path: {
+    title: 'The Leech Pools',
+    t: g => `The path dissolves into a chain of murky pools. The only way forward is to wade, chest-deep. The water is warm and full of slow, heavy movements.`,
+    choices: [
+      { t: 'Wade through quickly', do: g => { let leeches = 0; living().forEach(c => { const r = die(20) + saveB(c, 'F'); if (r < 11) { leeches++; hurtC(c, die(3), 'leeches'); } }); return leeches >= 2 ? 'fn_leech' : 'fn_village'; } },
+      { t: 'Find a way around on the willow roots', check: { skill: 'climb', dc: 12, ask: 'Who scouts a path along the roots?' }, pass: 'fn_village', fail: 'fn_leech' },
+    ],
+  },
+  fn_leech: { title: 'The Leech Pools', t: g => 'The water churns. Leeches the size of dogs rise out of the murk.', choices: [{ t: 'Fight', fight: ['giant_leech', 'giant_leech'], win: 'fn_village' }] },
+  fn_village: {
+    title: 'The Stilt Village',
+    t: g => `In a clearing in the willows stands a village of reed huts on stilts, joined by rope bridges. Frogmen go about their business below: man-sized, glistening green, with wide yellow eyes and spears of sharpened bone. In the center of the village, rising from the water on stilts of black timber, is a church. Its spire is topped with a crude crown.
+
+On the edge of the village, tied to a post in the water, a man in a fisherman's smock is sobbing. "Help me! They're going to feed me to their god!"`,
+    choices: [
+      { t: 'Sneak in and cut the fisherman free', check: { skill: 'sneak', dc: 12, ask: 'Who slips through the reeds to free him?' }, pass: 'fn_fisher', fail: 'fn_spotted' },
+      { t: 'Attack the frogmen head-on', go: 'fn_spotted' },
+      { t: 'Disguise yourselves in frogskin cloaks drying by the huts', check: { skill: 'talk', dc: 13, ask: 'Who leads the croaking procession?' }, pass: 'fn_church', fail: 'fn_spotted' },
+    ],
+  },
+  fn_spotted: { title: 'The Stilt Village', t: g => 'A frogman sees you and lets out a croak like a cracked trumpet. Spears come up all over the village.', choices: [{ t: 'Fight', fight: ['frogman', 'frogman', 'frog_priest'], win: 'fn_fisher' }] },
+  fn_fisher: {
+    title: 'The Stilt Village',
+    enter: g => { if (!F('fn_fisher')) { flag('fn_fisher'); give('frogsticker'); } },
+    t: g => `You cut the fisherman free. His name is Dunstan, and he is so grateful he presses his family's prized spear on you: a barbed fen-hunter's spear, old and enchanted. "Frogsticker. My granda killed a hundred frogs with it. Not people-frogs. Regular. But still."
+
+He points at the church. "The big one's in there. The Bishop. He sits on the altar and they bring him things to eat. Sheep. Dogs. People. Last night he swallowed something that glowed, and now he glows too."`,
+    choices: [{ t: 'Approach the church', go: 'fn_church' }],
+  },
+  fn_church: {
+    title: 'The Church on Stilts',
+    t: g => `The church doors are carved with frogs in mitres. Inside, it is hot and steaming. Frogmen sit in rows of reed pews, croaking. Above the altar hangs a great gong.
+
+Between you and the altar, the floor is a lattice of lily pads floating on dark water. Some are lit with a faint glow from beneath. A frogman priest hops across them confidently, landing only on glowing pads. The dark ones, you suspect, drop you into the water with whatever lives there.`,
+    choices: [
+      { t: 'Light the lily pads to make a path', puzzle: { type: 'lights', title: 'The Lily Pads', prompt: 'Make every lily pad glow. Touching a pad flips it and its four neighbors.', size: 4, moves: 5, xp: 2 }, win: 'fn_bishop' },
+      { t: 'Just leap across and hope', do: g => { living().forEach(c => { const r = die(20) + mod(c, 'AGI'); if (r < 10) hurtC(c, die(4), 'fell in and was nibbled'); }); }, go: 'fn_bishop' },
+    ],
+  },
+  fn_bishop: {
+    title: 'The Toad-Bishop',
+    t: g => `On the altar sits the Toad-Bishop.
+
+It is enormous: a warty toad the size of a hay cart, wearing a golden mitre and a stole of embroidered silk soaked through with slime. Its belly glows green-white from within, light leaking through its skin: the Star-Shard. Its eyes are wet and wise and cruel.
+
+"<em>Pilgrims,</em>" it croaks, in a voice like a drowning man. "<em>Kneel, and be blessed. Or don't, and be lunch.</em>"`,
+    choices: [
+      { t: 'Fight the Toad-Bishop', fight: ['toad_bishop', 'frogman'], noFlee: true, win: 'fn_won' },
+      { t: 'Strike the gong to disrupt the service, then attack', check: { skill: 'force', dc: 12, ask: 'Who rushes the gong?' }, pass: 'fn_gong', fail: 'fn_bishop_fight' },
+    ],
+  },
+  fn_gong: { title: 'The Toad-Bishop', t: g => 'BWONGGG. The frogmen clap their webbed hands over their ears and the Bishop blinks, stunned. Attack!', choices: [{ t: 'Fight', fight: ['toad_bishop'], surprise: true, noFlee: true, win: 'fn_won' }] },
+  fn_bishop_fight: { title: 'The Toad-Bishop', t: g => 'You miss the gong entirely. The Bishop\'s tongue lashes out.', choices: [{ t: 'Fight', fight: ['toad_bishop', 'frogman'], noFlee: true, win: 'fn_won' }] },
+  fn_won: {
+    title: 'The Church on Stilts',
+    enter: g => { if (!F('shard_fen')) { shardGot('shard_fen', 'the Fen Shard'); gold(30); questDone('fen', 'You slew the Toad-Bishop and recovered the Fen Shard.'); } },
+    t: g => `The Toad-Bishop deflates with a long, wet groan. The frogmen flee into the reeds, croaking in terror.
+
+Inside its belly (someone has to go in; let's not dwell on who), you find the Star-Shard: a jagged crystal the size of a fist, burning with green-white light, warm as a coal. Also a lot of half-digested sheep, three silver rings, and a surprisingly intact hat.`,
+    choices: [{ t: 'Leave the fen', go: 'fn_edge' }],
+  },
+  /* ---- The Brass Orchard ---- */
+  or_gate: {
+    title: 'The Brass Orchard',
+    safe: true,
+    enter: g => { if (!F('or_q')) { flag('or_q'); quest('orchard', 'The Gearwright', 'Old Hob\'s orchard has turned to brass. The Gearwright, a mad artificer-prisoner, is "improving" the farm and everyone on it.'); } },
+    t: g => `Old Hob's orchard sits in a fold of the hills. The trees are brass now: trunks of riveted metal, leaves of hammered copper that chime in the wind, apples of polished bronze that tick. The grass is green wire. The air smells of oil and hot metal.
+
+${F('shard_orchard') ? 'The ticking has stopped.' : 'Somewhere in the orchard, something is hammering, steadily, like a heartbeat.'}`,
+    choices: [
+      { t: 'Walk into the orchard', if: g => !F('shard_orchard'), go: 'or_scarecrows' },
+      { t: 'Hunt among the brass trees', fight: () => pick([['gear_hound'], ['brass_bees', 'brass_bees'], ['grafted', 'grafted']]), winDo: g => 'or_gate' },
+      { t: 'Return to the causeway', go: 'mm_travel' },
+    ],
+  },
+  or_scarecrows: {
+    title: 'The Brass Orchard',
+    t: g => `Between the rows of trees stand scarecrows: tall figures of iron pipe and sackcloth, with jack-o-lantern heads of beaten copper. As you pass, their heads turn to follow you, ticking.
+
+One by one, they step down off their posts.`,
+    choices: [
+      { t: 'Fight the scarecrows', fight: ['scarecrow', 'scarecrow'], win: 'or_bees' },
+      { t: 'Hold still and let them pass', check: { save: 'W', dc: 12, ask: 'Who keeps their nerve and holds perfectly still?' }, pass: 'or_bees', fail: 'or_scare_fight' },
+    ],
+  },
+  or_scare_fight: { title: 'The Brass Orchard', t: g => 'Someone flinches. The scarecrows lurch forward, scythes raised.', choices: [{ t: 'Fight', fight: ['scarecrow', 'scarecrow'], ambush: true, win: 'or_bees' }] },
+  or_bees: {
+    title: 'The Hives',
+    t: g => `Past the scarecrows stand a row of beehives made of brass, humming loudly. Brass bees the size of thumbs crawl over them, carrying droplets of oil instead of nectar.
+
+Beyond the hives, the hammering is louder. It comes from Old Hob's mill.`,
+    choices: [
+      { t: 'Sneak past the hives', check: { skill: 'sneak', dc: 12, ask: 'Who leads the way past the hives?' }, pass: 'or_mill', fail: 'or_bees_fight' },
+      { t: 'Smash the hives (there might be loot)', go: 'or_bees_fight' },
+    ],
+  },
+  or_bees_fight: { title: 'The Hives', t: g => 'The hum rises to a scream.', choices: [{ t: 'Fight', fight: ['brass_bees', 'brass_bees', 'brass_bees'], winDo: g => { give('gem'); return 'or_mill'; } }] },
+  or_mill: {
+    title: 'Old Hob\'s Mill',
+    t: g => `The mill wheel turns, though the stream that drove it has dried up. Inside, the millstones grind nothing. Around them, chained to the gears, are a dozen of Old Hob's farmhands. The Gearwright has "improved" them: a brass arm here, a clockwork eye there, gears grafted into their chests, ticking. Their faces are blank. Their mouths move silently.
+
+At the sight of you, they turn, and shuffle forward with outstretched brass hands.`,
+    choices: [
+      { t: 'Fight them', go: 'or_grafted_fight' },
+      { t: 'Find the control gear that drives them and jam it', check: { skill: 'lore', dc: 13, ask: 'Who studies the machinery?' }, pass: 'or_grafted_free', fail: 'or_grafted_fight' },
+    ],
+  },
+  or_grafted_fight: { title: 'Old Hob\'s Mill', t: g => 'They\'re still people under the brass. They don\'t know what they\'re doing.', choices: [{ t: 'Fight', fight: ['grafted', 'grafted', 'grafted'], win: 'or_lock' }] },
+  or_grafted_free: {
+    title: 'Old Hob\'s Mill',
+    enter: g => { if (!F('or_freed')) { flag('or_freed'); gainXP(2); living().forEach(c => c.abil.LCK = Math.min(18, c.abil.LCK + (chance(.5) ? 1 : 0))); } },
+    t: g => `You find it: a master gear, behind the millstones, set with a crystal that pulses in time with the farmhands' ticking. You wedge a crowbar in its teeth. It shrieks and stops.
+
+All at once, the farmhands slump, then blink, then begin to weep. They are themselves again. Some of them will keep their brass arms forever. But they are alive.
+
+An old man with a brass jaw grips your hand: Old Hob himself. "Bless you. He's through there. The workshop. He'll want to 'fix' you too."`,
+    choices: [{ t: 'Go to the workshop', go: 'or_lock' }],
+  },
+  or_lock: {
+    title: 'The Workshop Door',
+    t: g => `The door to the workshop is a great brass disc set with a combination lock: four dials, each marked with planetary symbols. A plaque reads, in fussy engraving: <em>"PERFECTION REQUIRES PATIENCE."</em>
+
+From behind the door: hammering, and humming.`,
+    choices: [
+      { t: 'Work the combination', puzzle: { type: 'mastermind', title: 'The Gearwright\'s Lock', prompt: 'Find the four planetary symbols in the right order.', len: 4, tries: 8, xp: 2 }, win: 'or_gearwright', lose: 'or_lock_fail' },
+      { t: 'Pick the lock', check: { skill: 'locks', dc: 15, ask: 'Who works the lock?' }, pass: 'or_gearwright', fail: 'or_lock_fail' },
+    ],
+  },
+  or_lock_fail: { title: 'The Workshop Door', t: g => 'The dials spin wildly. A hatch opens, and gear-hounds pour out.', choices: [{ t: 'Fight', fight: ['gear_hound', 'gear_hound'], win: 'or_gearwright' }] },
+  or_gearwright: {
+    title: 'The Gearwright',
+    t: g => `The workshop is a cathedral of machinery: pulleys, cogs, pistons, a forge glowing white-hot. At its center, bent over a workbench where something that was once a cow is being rebuilt with brass legs, stands the Gearwright.
+
+It is nine feet tall, a hunched body of brass plates over a skeleton of iron, with six arms ending in tools: hammer, saw, pliers, screwdriver, soldering iron, and one small, delicate, human hand. Its face is a porcelain mask with a painted smile. In the center of its chest, behind a glass window, burns the Star-Shard, spinning its gears.
+
+"<em>Oh, wonderful,</em>" it says, in a voice like a music box. "<em>More flesh. Flesh is so inefficient. Lie down on the bench. I can make you so much better.</em>"`,
+    choices: [{ t: 'Fight the Gearwright', fight: ['gearwright'], noFlee: true, win: 'or_won' }],
+  },
+  or_won: {
+    title: 'The Workshop',
+    enter: g => { if (!F('shard_orchard')) { shardGot('shard_orchard', 'the Orchard Shard'); give('gearbreaker'); gold(40); questDone('orchard', 'You destroyed the Gearwright and recovered the Orchard Shard.'); } },
+    t: g => `The Gearwright crashes to the floor in a spray of springs and porcelain shards. Its painted face looks up at you, still smiling. "<em>Imperfect,</em>" it whispers, and its gears wind down.
+
+You pry the Star-Shard from its chest: a crystal of golden light that hums like a struck bell. On the workbench you find a heavy warhammer the Gearwright was clearly building to deal with intruders: perfectly balanced, engraved with gears.
+
+Outside, all across the orchard, the brass trees groan, and their leaves begin, very slowly, to turn green again.`,
+    choices: [{ t: 'Leave the workshop', go: 'or_gate' }],
+  },
+  /* ---- Stillwater Mere ---- */
+  mr_shore: {
+    title: 'Stillwater Mere',
+    safe: true,
+    enter: g => { if (!F('mr_q')) { flag('mr_q'); quest('mere', 'The Lady in the Lake', 'Stillwater Mere has become a perfect mirror. The Lady in the Lake, who has no face of her own, steals the faces of those who look into it. Silver may help.'); } },
+    t: g => `Stillwater Mere lies in a hollow among birch trees, and it is perfectly, unnaturally still. Not a ripple. The water reflects the sky, the trees, and you, so clearly that it is like looking down into another world.
+
+Except that your reflections are a half-second late. And when you stop moving, they don't.
+
+${F('shard_mere') ? 'The water ripples naturally now. Ducks have returned.' : 'In the center of the mere is a little island with a ruined boathouse. A rowboat sits at the shore near you.'}`,
+    choices: [
+      { t: 'Row out to the island', if: g => !F('shard_mere'), go: 'mr_boat' },
+      { t: 'Look closely at your reflections', once: 'mr_look', go: 'mr_look' },
+      { t: 'Hunt around the shore', fight: () => pick([['drowned_bride'], ['giant_leech', 'giant_leech'], ['corpse_candle']]), winDo: g => 'mr_shore' },
+      { t: 'Return to the causeway', go: 'mm_travel' },
+    ],
+  },
+  mr_look: {
+    title: 'Stillwater Mere',
+    t: g => `You kneel at the edge. Your reflections kneel too, a beat behind. Then one of them smiles, though you are not smiling. It mouths a word. You read its lips: <em>"Soon."</em>
+
+Silver, the old woman in the tavern said. Silver for anything that lives in a mirror.`,
+    choices: [{ t: 'Back', go: 'mr_shore' }],
+  },
+  mr_boat: {
+    title: 'The Mirror Water',
+    t: g => `You push off. The boat glides out over the glassy water without a sound. Halfway across, something huge moves beneath you: a long dark shape, turning lazy circles. Then it rises.`,
+    choices: [
+      { t: 'Fight the lake serpent', fight: ['lake_serpent'], win: 'mr_bride' },
+      { t: 'Row like mad', check: { skill: 'force', dc: 14, ask: 'Who takes the oars?' }, pass: 'mr_bride', fail: 'mr_serpent' },
+    ],
+  },
+  mr_serpent: { title: 'The Mirror Water', t: g => 'It slams into the boat, nearly capsizing it.', choices: [{ t: 'Fight', fight: ['lake_serpent'], ambush: true, win: 'mr_bride' }] },
+  mr_bride: {
+    title: 'The Island',
+    t: g => `You land on the island. The ruined boathouse is draped in old wedding lace, gray with age. A woman in a waterlogged wedding dress waits on the jetty, her face hidden behind a veil. Water drips from her hem.
+
+"<em>Have you seen my love?</em>" she asks. "<em>He rowed out to fetch the priest. He never came back. The Lady told me she would give him back if I brought her faces. Do you have faces? You have such lovely faces.</em>"`,
+    choices: [
+      { t: '"Your love is gone. Rest now." (Talk her down)', check: { skill: 'talk', dc: 13, ask: 'Who speaks to the drowned bride?' }, pass: 'mr_bride_rest', fail: 'mr_bride_fight' },
+      { t: 'Fight her', go: 'mr_bride_fight' },
+    ],
+  },
+  mr_bride_fight: { title: 'The Island', t: g => 'She lifts her veil. There is no face beneath it. She shrieks.', choices: [{ t: 'Fight', fight: ['drowned_bride', 'drowned_bride'], win: 'mr_riddle' }] },
+  mr_bride_rest: {
+    title: 'The Island',
+    enter: g => { if (!F('bride_rest')) { flag('bride_rest'); gainXP(2); give('silver_dagger'); } },
+    t: g => `The bride is still for a long time. Then she sighs, a sound like wind through reeds. "<em>Yes. I think I knew.</em>" She presses something into your hand: a silver dagger, a wedding gift never given. "<em>For her. She hates silver.</em>"
+
+Then she walks off the end of the jetty, and does not make a splash.`,
+    choices: [{ t: 'Enter the boathouse', go: 'mr_riddle' }],
+  },
+  mr_riddle: {
+    title: 'The Boathouse',
+    t: g => `Inside the boathouse, the floor is a single sheet of water, perfectly still. Your reflections stand in it, waiting. They are not copying you anymore.
+
+One of them speaks, in your own voice. "<em>Answer, and pass. Fail, and we come up and you go down. What has a face but no head, shows you yourself but is never you, and breaks into seven years of bad luck?</em>"`,
+    choices: [
+      { t: 'Answer the reflections', puzzle: { type: 'text', title: 'The Reflections\' Riddle', prompt: '"What has a face but no head, shows you yourself but is never you, and breaks into seven years of bad luck?"', answers: ['mirror', 'a mirror', 'looking glass', 'glass'], tries: 2, hint: 'You are standing on one.', xp: 2 }, win: 'mr_lady', lose: 'mr_mirrors' },
+      { t: 'Attack your reflections', go: 'mr_mirrors' },
+    ],
+  },
+  mr_mirrors: { title: 'The Boathouse', t: g => 'Your reflections climb up out of the water, dripping, wearing your faces, carrying your weapons.', choices: [{ t: 'Fight yourselves', fight: () => [], mirror: 3, win: 'mr_lady', intro: 'Your own reflections attack!' }] },
+  mr_lady: {
+    title: 'The Lady in the Lake',
+    t: g => `The water in the boathouse parts like a curtain, and a figure rises from it: a tall woman made of water and glass, beautiful in the way that a knife is beautiful. She has no face. Where her face should be is a smooth oval mirror, reflecting each of you in turn.
+
+In her hands she cradles the third Star-Shard, cold and silver-blue.
+
+"<em>So many faces,</em>" she sighs, in a voice like wind chimes. "<em>Give me one. Just one. I'll let the others go.</em>"`,
+    choices: [
+      { t: 'Fight the Lady', fight: ['mirrored_lady'], noFlee: true, win: 'mr_won' },
+      { t: 'Offer her a face: one of you will give theirs up', go: 'mr_offer' },
+    ],
+  },
+  mr_offer: {
+    title: 'The Lady in the Lake',
+    t: g => `"<em>Yes...</em>" she breathes. "<em>Choose.</em>"`,
+    choices: g => living().map(c => ({ t: `${esc(c.name)} gives up their face`, do: () => { c.abil.PER = 3; c.corruption.push('has no face, only a smooth blank mirror'); karmaNote(c); }, go: 'mr_bargain' })).concat([{ t: 'Changed our minds. Fight!', fight: ['mirrored_lady'], noFlee: true, win: 'mr_won' }]),
+  },
+  mr_bargain: {
+    title: 'The Lady in the Lake',
+    enter: g => { if (!F('shard_mere')) { shardGot('shard_mere', 'the Mere Shard'); flag('lady_bargain'); questDone('mere', 'You bargained with the Lady in the Lake. It cost someone their face.'); } },
+    t: g => `The Lady reaches out with fingers like icicles and draws the face away like a veil. Where it was, there is now only a smooth, silvered oval. The Lady wears the stolen face now, and smiles with it, and it is terrible.
+
+She drops the Star-Shard into your hands. "<em>A bargain is a bargain.</em>" And she sinks back into the water, humming.`,
+    choices: [{ t: 'Row back to shore', go: 'mr_shore' }],
+  },
+  mr_won: {
+    title: 'The Boathouse',
+    enter: g => { if (!F('shard_mere')) { shardGot('shard_mere', 'the Mere Shard'); gold(40); give('starsteel'); questDone('mere', 'You shattered the Lady in the Lake and recovered the Mere Shard.'); } },
+    t: g => `The Lady shatters like a dropped mirror, a thousand glittering pieces raining into the water. As they sink, every face she ever stole rises from them for a moment, smiling with relief, and fades.
+
+The Star-Shard lies on the floor of the boathouse, cold and silver-blue. Beside it, among the glass, lies a sword you'd swear wasn't there before: a blade of dark metal flecked with points of light, forged long ago from an earlier fallen star.
+
+Outside, a breeze crosses Stillwater Mere, and for the first time in weeks, the water ripples.`,
+    choices: [{ t: 'Row back to shore', go: 'mr_shore' }],
+  },
+  /* =================== PART III: THE DEEP VAULT =================== */
+  sp_return: {
+    title: 'The Inverted Spire',
+    t: g => `The tower stands on its head on the Barrow Hill, as it has since the night it fell. ${G.shards >= 3 ? 'The three Star-Shards pulse in their sack, warm, eager, as if they know they are going home.' : `You carry ${G.shards} of the three Star-Shards. The ghost will want all three.`}
+
+${G.shards >= 3 && maxLvl() < 3 ? '<em class="bad">Whatever waits in the Deep Vault is very old and very hungry. Adventurers of level 3 or higher stand the best chance.</em>' : ''}`,
+    choices: [
+      { t: 'Descend to the observatory', if: g => G.shards >= 3, go: 'sp_ghost' },
+      { t: 'Visit the ghost', if: g => G.shards < 3, go: 'sp_ghost_early' },
+      { t: 'Return to the causeway', go: 'mm_travel' },
+    ],
+  },
+  sp_ghost_early: {
+    title: 'The Observatory',
+    t: g => `The ghost of Xoth-Vaalen rises, sighing. ${XV(`${G.shards} shard${G.shards === 1 ? '' : 's'}. Wonderful. I can hardly contain my excitement. The chains below groan a little louder every night, you know.`)}
+
+${XV('The Toad-Bishop is the weakest of them. The Lady is the most dangerous. Do try not to die before you finish.')}`,
+    choices: [{ t: 'Leave', go: 'sp_return' }],
+  },
+  sp_ghost: {
+    title: 'The Observatory',
+    t: g => `${XV('All three.')} For the first time, the ghost looks impressed. ${XV('I underestimated you. I underestimate everyone. It is why I am dead.')}
+
+He points at the floor, at the shattered housing of the Star-Engine. Beneath it, a hatch of iron has been forced open from below. Cold air rises from it, and a sound like breathing, and a sound like a clock running backwards.
+
+${XV('The engine\'s heart is in the Deep Vault, beside the Hunger\'s chains. Go down. Set the shards in the engine. And whatever you do, do not let it touch you. It does not eat flesh. It eats <em>time</em>.')}
+
+He hands you his crystal-topped mace, solid in his ghostly hand for just a moment. ${XV('The Warden\'s Rod. Unholy things hate it. Take it. I have no further use for it.')}`,
+    enter: g => { if (!F('rod')) { flag('rod'); give('wardens_rod'); } },
+    choices: [{ t: 'Descend into the Deep Vault', go: 'dv_stair' }],
+  },
+  dv_stair: {
+    title: 'The Deep Vault',
+    safe: true,
+    t: g => `A stair of iron spirals down beneath the observatory into the heart of the Barrow Hill. The walls are lined with clocks: hundreds of them, every kind, all ticking. As you descend, their hands begin to move the wrong way.
+
+The air is thick with dust that swirls upward instead of falling.`,
+    choices: [{ t: 'Continue down', go: 'dv_wraiths' }],
+  },
+  dv_wraiths: {
+    title: 'The Hall of Stopped Clocks',
+    t: g => `The stair ends in a long hall where every clock has stopped at the same moment: the moment the spire fell. Pale figures drift between them, translucent, wearing the faces of old men. Time-Wraiths: moments the Hunger has already eaten, given form. Where they pass, the stone crumbles with age.`,
+    choices: [{ t: 'Fight the Time-Wraiths', fight: ['time_wraith', 'time_wraith'], win: 'dv_warden' }],
+  },
+  dv_warden: {
+    title: 'The Engine Gate',
+    t: g => `Beyond the hall, a great gate of brass and crystal bars the way. Before it stands a Clockwork Warden: eight feet of riveted steel, a halberd in its hands, a lantern burning in its empty helm. It was built to keep everything out of the engine room. It does not care who you are.`,
+    choices: [
+      { t: 'Fight the Warden', fight: ['clock_warden'], win: 'dv_engine' },
+      { t: 'Show it the Warden\'s Rod', need: 'wardens_rod', check: { skill: 'talk', dc: 13, ask: 'Who presents the Rod?' }, pass: 'dv_warden_bow', fail: 'dv_warden_fight' },
+    ],
+  },
+  dv_warden_fight: { title: 'The Engine Gate', t: g => 'Its lantern flares red. It does not recognize your authority.', choices: [{ t: 'Fight', fight: ['clock_warden'], win: 'dv_engine' }] },
+  dv_warden_bow: { title: 'The Engine Gate', enter: g => gainXP(3), t: g => 'The Warden\'s lantern flickers from red to gold. It lowers its halberd and steps aside with a hiss of steam, saluting.', choices: [{ t: 'Pass through the gate', go: 'dv_engine' }] },
+  dv_engine: {
+    title: 'The Star-Engine',
+    t: g => `The engine room is a vast sphere of brass, and in its center hangs the Star-Engine: a great armillary of rings and gears around an empty crystal heart, shattered into three hollow sockets. Each socket is ringed with a different metal: copper, gold, silver.
+
+Below it, in a pit of black stone, lies the Hunger.
+
+You cannot quite look at it. It is shaped like a man, and also like a hole. Its chains of starlight are fraying. As you watch, one link turns to dust.
+
+Words are engraved around the engine's rim: <em>"First the green of the low places, then the gold of the made things, last the silver of the still water."</em>`,
+    choices: [{ t: 'Set the shards in the engine', puzzle: { type: 'order', title: 'The Star-Engine', prompt: 'Set the three shards into their sockets in the right order.', items: ['The Mere Shard (silver-blue)', 'The Fen Shard (green-white)', 'The Orchard Shard (gold)'], answer: [1, 2, 0], tries: 3, xp: 3 }, win: 'dv_rekindle', lose: 'dv_wrong' }],
+  },
+  dv_wrong: { title: 'The Star-Engine', enter: g => hurtAll(() => die(6), 'a backlash of starfire', { t: 'R', dc: 12 }), t: g => 'The engine spits starfire. The shards fall out of their sockets. The Hunger stirs. You will have to try again.', choices: [{ t: 'Try again', go: 'dv_engine' }] },
+  dv_rekindle: {
+    title: 'The Star-Engine',
+    t: g => `The last shard clicks home. The engine blazes with light: green, gold and silver, braiding together into white. The rings begin to turn. The whole tower shudders.
+
+And in the pit, the Hunger wakes.
+
+It does not climb out. It simply is out, standing among you, as if it had always been there and you had only now noticed. Its starlight chains hang from its wrists, broken. Where it looks, your clothes fray and your hair grays.
+
+It speaks, and the words arrive before it opens its mouth: "<em>You are late. You were always going to be late. I have already eaten this moment.</em>"`,
+    choices: [{ t: 'FIGHT THE HUNGER THAT WALKS BACKWARDS', fight: ['hunger'], noFlee: true, win: 'dv_won', intro: 'The Hunger That Walks Backwards attacks!' }],
+  },
+  dv_won: {
+    title: 'The Star-Engine',
+    t: g => `The Hunger staggers, coming apart into dust and seconds, and the engine's light pins it to the floor like a moth. It is not dead. Something like it cannot die. But it is held.
+
+The ghost of Xoth-Vaalen drifts down through the ceiling. ${XV('Well done. Genuinely. Now the unpleasant part.')}
+
+${XV('The engine is lit, but someone must tend it. A warden. That is how it has always worked. If one of you stays, the tower rises into the sky, the Hunger is chained forever, and the warden lives a very long, very lonely, very interesting life above the clouds.')}
+
+${XV('Or you could overload the engine. The tower and the Hunger would both be destroyed. Probably. And you would have to run very, very fast.')}
+
+From the floor, the Hunger whispers: "<em>Or set me free, and I will give you back everything you lost. Every friend who died on this hill. I can walk backwards to the moment before they fell.</em>"`,
+    choices: [
+      { t: 'One of us will stay as Warden', go: 'end_warden_pick' },
+      { t: 'Overload the engine and run', go: 'end_overload' },
+      { t: 'Free the Hunger to bring back the dead', if: g => G.deaths.length > 0, go: 'end_hunger' },
+    ],
+  },
+  end_warden_pick: {
+    title: 'The New Warden',
+    t: g => `${XV('Choose, then. The tower will know.')}`,
+    choices: g => living().map(c => ({ t: `${esc(c.name)} stays as the Warden`, do: () => { flag('ending', 'warden'); flag('warden_name', c.name); }, go: 'end_warden' })),
+  },
+  end_warden: {
+    title: 'Ending — The Tenth Warden',
+    t: g => `${esc(F('warden_name'))} steps forward and lays a hand on the engine. The light flows into them, and their eyes fill with stars.
+
+"Go," they say. "Before it lifts."
+
+You run. Up the iron stair, up the spiral, out through the crack in the wall, and you tumble down the Barrow Hill just as the ground begins to shake.
+
+Behind you, the Spire rises.
+
+Slowly, then faster, it tears free of the earth, turns over in the air like a waking cat, and points its spire at the sky. It climbs into the clouds, trailing dirt and roots and starlight, and is gone.
+
+That night, and every clear night after, the people of Mudmarch see a new star in the sky: brighter than the rest, and moving slowly, and sometimes, if you watch for long enough, it blinks.
+
+${epilogue()}`,
+    choices: [{ t: 'THE END', go: 'the_end' }],
+  },
+  end_overload: {
+    title: 'Ending — The Long Run',
+    enter: g => { flag('ending', 'overload'); },
+    t: g => `You jam the Warden's Rod into the engine's gears and wrench. The rings spin faster, and faster, and the light goes from white to blue to a color with no name.
+
+"RUN!" shrieks the ghost, delighted.
+
+You run.`,
+    choices: [{ t: 'Run for your lives!', do: g => { living().forEach(c => { const r = die(20) + mod(c, 'AGI'); if (r < 8 && die(20) > c.abil.LCK) { c.alive = false; G.deaths.push(`${c.name} — lost in the explosion of the Spire`); note(`<span class="bad">☠ ${esc(c.name)} doesn't make it out.</span>`); } else note(`<span class="good">${esc(c.name)} makes it out!</span>`); }); }, go: 'end_overload2' }],
+  },
+  end_overload2: {
+    title: 'Ending — The Long Run',
+    t: g => `${living().length ? 'You hurl yourselves out of the crack and down the hill' : 'No one makes it out'} as the Barrow Hill erupts in a column of blue-white fire that can be seen from three kingdoms away.
+
+When the light fades, the tower is gone. The hill is gone. There is a perfectly round crater, glassy and smoking, and in the bottom of it, nothing at all. Not even time.
+
+Mudmarch loses every window it owns. Nobody minds.
+
+${epilogue()}`,
+    choices: [{ t: 'THE END', go: 'the_end' }],
+  },
+  end_hunger: {
+    title: 'Ending — Backwards',
+    enter: g => { flag('ending', 'hunger'); },
+    t: g => `You pull the Warden's Rod from the light, and the engine dims, and the Hunger rises, smiling with a mouth that has not happened yet.
+
+"<em>Thank you,</em>" it says. "<em>A bargain is a bargain.</em>"
+
+It walks backwards. You feel the morning you climbed the Barrow Hill unwind around you, and suddenly they are standing beside you again: ${G.deaths.slice(0, 6).map(d => esc(d.split(' — ')[0])).join(', ')}, blinking, alive, confused.
+
+Then the Hunger walks backwards out of the room, and out of the hill, and into yesterday. And the day before. And the year before that.
+
+In the days that follow, things begin to go missing from the world. Old songs no one can quite remember. A town whose name is on maps but no one has ever visited. A king nobody recalls crowning. Little things, at first.
+
+You saved your friends. You tell yourselves it was worth it.
+
+${epilogue()}`,
+    choices: [{ t: 'THE END', go: 'the_end' }],
+  },
+  the_end: {
+    title: 'The Spire That Fell — The End',
+    enter: g => flag('game_done'),
+    t: g => `<b>THE END</b>
+
+<em>${{ warden: 'The Tenth Warden', overload: 'The Long Run', hunger: 'Backwards' }[F('ending')] || ''}</em>
+
+<b>Survivors:</b> ${living().map(c => `${esc(c.name)} the ${esc(c.occ)}, ${CLS[c.cls].name} ${c.lvl}`).join('; ') || 'none'}
+
+<b>The fallen (${G.deaths.length}):</b> ${G.deaths.map(esc).join('; ') || 'none, which is frankly suspicious'}
+
+Days: ${G.day} · Foes slain: ${G.kills}
+
+Thank you for playing. Every funnel is different: new peasants, new augurs, new deaths. You may keep adventuring with these survivors, or begin again with four fresh victims.`,
+    choices: [
+      { t: 'Keep adventuring', go: 'mm_square' },
+      { t: 'Return to the title screen', do: g => { autosave(); setTimeout(titleScreen, 0); return false; } },
+    ],
+  },
+});
+function karmaNote(c) { note(`<span class="bad">${esc(c.name)}'s face is gone. Personality drops to 3.</span>`); }
+function epilogue() {
+  const p = ['<b>— EPILOGUE —</b>'];
+  if (F('or_freed')) p.push('Old Hob\'s orchard grows real apples again, though a few trees still ring like bells when the wind blows. The farmhands with brass arms became the best fruit-pickers in the county.');
+  if (F('fn_fisher')) p.push('Dunstan the fisherman tells the story of the Toad-Bishop in the Drowned Pig every night. It gets bigger every time.');
+  if (F('bride_rest')) p.push('On Stillwater Mere, a pair of swans has nested on the island. Nobody can remember swans there before.');
+  if (F('lady_bargain')) p.push('Sometimes, at Stillwater Mere, people see a beautiful woman walking on the water, wearing a face they almost recognize.');
+  if (F('ottilie') && G.party.find(c => c.name === 'Ottilie Pfennig' && c.alive)) p.push('Ottilie Pfennig opened a shop in Mudmarch selling "genuine wizard-tower salvage." Most of it is genuine.');
+  p.push(F('ending') === 'hunger' ? 'In Mudmarch, they still tell the story of the volunteers. But each year, fewer people remember the ending, and some of them swear there was never any tower at all.' : 'In Mudmarch, they still tell the story of the volunteers who climbed the Barrow Hill. The Reeve had a statue made. It looks nothing like any of you, and it is holding a shovel.');
+  return p.join('\n\n');
+}
+</script>
+
+</body></html>
